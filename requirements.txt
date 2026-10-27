@@ -1,0 +1,3 @@
+# Django, djangorestframework, requests, gunicorn, whitenoise (fichiers statiques).
+# Dépendances attendues (versions bornées à fixer à l'implémentation) :
+# Django 5.2 + DRF (API), gabarit HTML + JavaScript natif et CSS servis par Django (aucun framework JS imposé), requests/httpx pour appeler M4
