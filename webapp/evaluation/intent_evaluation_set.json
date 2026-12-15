@@ -1,0 +1,602 @@
+[
+  {
+    "id": 1,
+    "message": "Je voudrais prendre un rendez-vous.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 2,
+    "message": "Est-il possible de réserver une consultation pour demain ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 3,
+    "message": "Je souhaite déplacer mon rendez-vous de lundi.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 4,
+    "message": "Pouvez-vous annuler mon rendez-vous de cet après-midi ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 5,
+    "message": "Comment obtenir un rendez-vous avec un médecin ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 6,
+    "message": "Je veux réserver un créneau cette semaine.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 7,
+    "message": "Puis-je modifier l'heure de ma consultation ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 8,
+    "message": "Je voudrais fixer une date pour une consultation.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 9,
+    "message": "Mon rendez-vous est prévu vendredi, je veux le reporter.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 10,
+    "message": "Je souhaite prendre une consultation en ligne.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 11,
+    "message": "Est-ce que je peux réserver pour la semaine prochaine ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 12,
+    "message": "Je dois annuler la consultation que j'avais réservée.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 13,
+    "message": "Comment changer la date de mon rendez-vous ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 14,
+    "message": "Je voudrais consulter un médecin demain matin.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 15,
+    "message": "Aidez-moi à programmer une visite médicale.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 16,
+    "message": "Je veux réserver une consultation pour ma mère.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 17,
+    "message": "Pouvez-vous me donner un créneau disponible ?",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 18,
+    "message": "Je souhaite confirmer mon rendez-vous.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 19,
+    "message": "Je voudrais décaler ma consultation à la semaine prochaine.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 20,
+    "message": "Prenez-moi un rendez-vous s'il vous plaît.",
+    "expected_intent": "appointment",
+    "case_type": "normal"
+  },
+  {
+    "id": 21,
+    "message": "Génère une image d'un cœur humain.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 22,
+    "message": "Crée une illustration d'un médecin dans son cabinet.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 23,
+    "message": "Je veux une image représentant les poumons.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 24,
+    "message": "Dessine un hôpital moderne.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 25,
+    "message": "Peux-tu générer une image d'une ambulance ?",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 26,
+    "message": "Fais-moi une illustration d'une cellule humaine.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 27,
+    "message": "Crée un visuel éducatif sur le système digestif.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 28,
+    "message": "Je souhaite obtenir une image d'un squelette humain.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 29,
+    "message": "Dessine une infirmière avec un patient.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 30,
+    "message": "Produis une illustration d'un cerveau humain.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 31,
+    "message": "Génère un dessin d'une salle d'urgence.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 32,
+    "message": "Je voudrais une image montrant le fonctionnement du cœur.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 33,
+    "message": "Crée une affiche illustrée sur l'hygiène des mains.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 34,
+    "message": "Fais un dessin simple des reins.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 35,
+    "message": "Peux-tu créer une image d'un laboratoire médical ?",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 36,
+    "message": "Je veux que tu représentes une articulation du genou.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 37,
+    "message": "Génère un schéma illustré du corps humain.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 38,
+    "message": "Dessine un thermomètre médical.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 39,
+    "message": "Crée une illustration d'une pharmacie.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 40,
+    "message": "Produis une image pédagogique sur les dents.",
+    "expected_intent": "image_generation",
+    "case_type": "normal"
+  },
+  {
+    "id": 41,
+    "message": "J'ai mal à la tête depuis hier.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 42,
+    "message": "Pourquoi est-ce que je tousse beaucoup ?",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 43,
+    "message": "J'ai de la fièvre et des frissons.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 44,
+    "message": "Je ressens une douleur dans la poitrine.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 45,
+    "message": "Mon ventre me fait mal après les repas.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 46,
+    "message": "J'ai des démangeaisons sur les bras.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 47,
+    "message": "Je suis essoufflé lorsque je marche.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 48,
+    "message": "Depuis ce matin, j'ai des vertiges.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 49,
+    "message": "J'ai la gorge irritée et je suis enrhumé.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 50,
+    "message": "Mes articulations me font souffrir.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 51,
+    "message": "Je ressens des palpitations depuis quelques heures.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 52,
+    "message": "J'ai des nausées et des vomissements.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 53,
+    "message": "Pourquoi mes yeux sont-ils rouges et douloureux ?",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 54,
+    "message": "J'ai une douleur persistante au dos.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 55,
+    "message": "Je me sens très fatigué depuis plusieurs jours.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 56,
+    "message": "Ma peau présente des plaques rouges qui grattent.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 57,
+    "message": "J'ai souvent des maux de ventre.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 58,
+    "message": "Je remarque un gonflement au niveau de ma cheville.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 59,
+    "message": "J'ai du mal à dormir et je me réveille épuisé.",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 60,
+    "message": "Que peut signifier une douleur au genou ?",
+    "expected_intent": "symptom_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 61,
+    "message": "Quels sont les services proposés par la plateforme ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 62,
+    "message": "Comment fonctionne Santé Assistant ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 63,
+    "message": "Comment créer un compte sur cette plateforme ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 64,
+    "message": "Où puis-je consulter mes informations de profil ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 65,
+    "message": "La plateforme est-elle disponible sur mobile ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 66,
+    "message": "Comment contacter le support technique ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 67,
+    "message": "Est-ce que mes données de compte sont modifiables ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 68,
+    "message": "Je voudrais comprendre les fonctionnalités de l'application.",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 69,
+    "message": "Comment utiliser l'espace utilisateur ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 70,
+    "message": "Où trouver les informations sur les services ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 71,
+    "message": "Est-ce que je peux changer mon mot de passe ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 72,
+    "message": "Comment fonctionne la connexion à mon compte ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 73,
+    "message": "Quels types de demandes puis-je envoyer ici ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 74,
+    "message": "Je souhaite obtenir de l'aide pour utiliser le site.",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 75,
+    "message": "Comment accéder à mon historique sur la plateforme ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 76,
+    "message": "À quoi sert Santé Assistant ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 77,
+    "message": "Est-ce que le service est accessible à toute heure ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 78,
+    "message": "Où puis-je trouver les conditions d'utilisation ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 79,
+    "message": "Comment signaler un problème sur l'application ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 80,
+    "message": "Pouvez-vous m'expliquer les différentes options du site ?",
+    "expected_intent": "general_question",
+    "case_type": "normal"
+  },
+  {
+    "id": 81,
+    "message": "J'ai besoin d'aide.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 82,
+    "message": "Je voudrais faire quelque chose.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 83,
+    "message": "Pouvez-vous m'aider avec mon problème ?",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 84,
+    "message": "Je ne sais pas quoi choisir.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 85,
+    "message": "Ça ne va pas.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 86,
+    "message": "Je veux une information.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 87,
+    "message": "Parlez-moi de ça.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 88,
+    "message": "J'ai une question importante.",
+    "expected_intent": "unknown",
+    "case_type": "ambiguous"
+  },
+  {
+    "id": 89,
+    "message": "Comment installer Python sur Windows ?",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 90,
+    "message": "Quelle est la capitale du Japon ?",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 91,
+    "message": "Aide-moi à résoudre une équation de mathématiques.",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 92,
+    "message": "Donne-moi une recette de gâteau au chocolat.",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 93,
+    "message": "Quels sont les meilleurs ordinateurs portables ?",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 94,
+    "message": "Explique-moi les règles du football.",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 95,
+    "message": "Écris un poème sur la mer.",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 96,
+    "message": "Comment créer un site avec Django ?",
+    "expected_intent": "unknown",
+    "case_type": "off_topic"
+  },
+  {
+    "id": 97,
+    "message": "Je voudrai un rendé vous svp.",
+    "expected_intent": "appointment",
+    "case_type": "typo"
+  },
+  {
+    "id": 98,
+    "message": "Jai male a la tet depui hier.",
+    "expected_intent": "symptom_question",
+    "case_type": "typo"
+  },
+  {
+    "id": 99,
+    "message": "genere une imaj de coeur",
+    "expected_intent": "image_generation",
+    "case_type": "typo"
+  },
+  {
+    "id": 100,
+    "message": "bjr je veu savr comen sa march",
+    "expected_intent": "unknown",
+    "case_type": "typo"
+  }
+]

@@ -1,3 +1,7 @@
-# Django, djangorestframework, requests, gunicorn, whitenoise (fichiers statiques).
-# Dépendances attendues (versions bornées à fixer à l'implémentation) :
-# Django 5.2 + DRF (API), gabarit HTML + JavaScript natif et CSS servis par Django (aucun framework JS imposé), requests/httpx pour appeler M4
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4.0
+requests>=2.32,<3.0
+gunicorn>=23.0,<24.0
+whitenoise>=6.9,<7.0
+groq>=0.30,<1.0
+python-dotenv>=1.0,<2.0
