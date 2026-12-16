@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         button.addEventListener("click", function () {
 
+            clearDraft();
             messageInput.value = button.dataset.message;
 
             resizeInput();
@@ -42,6 +43,21 @@ document.addEventListener("DOMContentLoaded", function () {
         chat.append(item);
         item.scrollIntoView({block: "nearest"});
         return content;
+    }
+
+    // Un seul brouillon en mémoire, jamais envoyé sans relecture.
+    let pending = null;
+    function clearDraft() {
+        if (pending) pending.edit.disabled = true;
+        pending = null;
+    }
+    function review(extra = "") {
+        const text = pending.message + " " + extra;
+        clearDraft();
+        messageInput.value = text;
+        resizeInput();
+        messageInput.focus();
+        bubble("Relisez et complétez la demande, puis cliquez sur Envoyer pour la transmettre.");
     }
 
     async function send(body) {
@@ -77,7 +93,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (d.appointment) bubble("Rendez-vous confirmé le " + new Date(d.appointment.start).toLocaleString("fr-FR") + " avec " + d.appointment.doctor);
                 else if (d.missing_fields) {
                     const labels = {patient_name:"nom du patient", contact:"téléphone ou courriel", preferred_date:"date", specialty:"spécialité", doctor:"médecin"};
-                    bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". Reformulez la demande complète.");
+                    const node = bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". ");
+                    const edit = document.createElement("button");
+                    edit.type = "button";
+                    edit.className = "diagnosis-option";
+                    edit.textContent = "Compléter ma demande";
+                    edit.onclick = () => review(messageInput.value.trim());
+                    pending = {message: body.message, edit};
+                    node.append(edit);
                 }
                 else bubble("Ce créneau est indisponible.");
             } else {
@@ -98,6 +121,12 @@ document.addEventListener("DOMContentLoaded", function () {
         event.preventDefault();
         const message = messageInput.value.trim();
         if (!message || sendButton.disabled) return;
+        const supplement = /^(?:au nom de|mon nom|mon (?:numéro|adresse)|patient(?:e)?\s*:|contact|téléphone|courriel|demain|après-demain|à \d|\+?\d|\S+@\S+)/iu;
+        if (pending && supplement.test(message) && !/rendez|rdv|consultation|annul|douleur|thoraci|poitrine|respir|souffle|bras gauche|urgent|urgence/i.test(message)) {
+            review(message);
+            return;
+        }
+        clearDraft();
         chat.querySelectorAll(".diagnosis-option").forEach(b => b.disabled = true);
         bubble(message, "user");
         messageInput.value = "";

@@ -54,7 +54,10 @@ def prepare(body, rid):
     result = intent_classifier.classify_intent(msg)
     if (result["intent"] not in ("appointment","symptom_question","general_question")
             or result.get("is_ambiguous") or result["confidence"] < settings.INTENT_CONFIDENCE_THRESHOLD):
-        return None
+        clarification = "Pouvez-vous préciser votre demande ?"
+        if result.get("clarification_question") == intent_classifier.NO_CHANGE:
+            clarification = intent_classifier.NO_CHANGE
+        return dict(intent="unknown", clarification=clarification)
     return dict(request_id=rid, intent=result["intent"], message=msg, parameters=params)
 
 
@@ -72,9 +75,9 @@ def messages(request):
             raise ValueError
         rid = candidate
         payload = prepare(body, rid)
-        if payload is None:
+        if payload["intent"] == "unknown":
             status, obj = 200, dict(status="success", type="clarification", request_id=rid,
-                disclaimer_required=False, data={"message":"Pouvez-vous préciser votre demande ?"})
+                disclaimer_required=False, data={"message":payload["clarification"]})
         else:
             status, obj = exchange(payload)
     except (ValueError, TypeError, KeyError, RecursionError):
