@@ -31,29 +31,78 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Gestion de l'envoi du formulaire
-    composer.addEventListener("submit", function (event) {
+    const chat = document.querySelector(".conversation");
+    function bubble(text, role = "assistant") {
+        const item = document.createElement("div");
+        item.className = "message " + role + "-message";
+        const content = document.createElement("div");
+        content.className = "message-text";
+        content.textContent = text;
+        item.append(content);
+        chat.append(item);
+        item.scrollIntoView({block: "nearest"});
+        return content;
+    }
 
-        // Empêcher l'envoi d'une demande vide
-        if (!messageInput.value.trim()) {
-
-            event.preventDefault();
-            messageInput.focus();
-
-            return;
-        }
-
-        // Afficher l'indicateur de chargement
-        loadingIndicator.hidden = false;
-
-        // Empêcher les envois multiples
+    async function send(body) {
+        if (sendButton.disabled) return;
         sendButton.disabled = true;
-        
-        // Modifier le contenu du bouton
-        sendButton.textContent = "Envoi...";
+        loadingIndicator.hidden = false;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 40000);
+        try {
+            const response = await fetch("/api/v1/messages", {
+                method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(body), signal: controller.signal
+            });
+            const result = await response.json();
+            if (result.error) return bubble(result.error.message);
+            const d = result.data;
+            if (result.type === "question") {
+                const q = d.next_question;
+                const node = bubble(q.text);
+                for (const value of q.options) {
+                    const button = document.createElement("button");
+                    button.className = "diagnosis-option";
+                    button.textContent = value;
+                    button.onclick = () => {
+                        if (sendButton.disabled) return;
+                        node.querySelectorAll("button").forEach(b => b.disabled = true);
+                        bubble(value, "user");
+                        send({diagnosis_state:d.diagnosis_state, answer:{question_id:q.question_id, value}});
+                    };
+                    node.append(button);
+                }
+            } else if (result.type === "appointment") {
+                if (d.appointment) bubble("Rendez-vous confirmé le " + new Date(d.appointment.start).toLocaleString("fr-FR") + " avec " + d.appointment.doctor);
+                else if (d.missing_fields) {
+                    const labels = {patient_name:"nom du patient", contact:"téléphone ou courriel", preferred_date:"date", specialty:"spécialité", doctor:"médecin"};
+                    bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". Reformulez la demande complète.");
+                }
+                else bubble("Ce créneau est indisponible.");
+            } else {
+                bubble(d.message || d.answer || d.emergency_message ||
+                    (d.hypotheses.length ? "Hypothèses indicatives : " + d.hypotheses.map(h => h.disease).join(", ") : "Consultez un professionnel de santé."));
+            }
+            if (result.disclaimer_required) bubble("Ces informations ne remplacent pas un avis médical.");
+        } catch {
+            bubble("La demande n’a pas abouti. Vérifiez la connexion.");
+        } finally {
+            clearTimeout(timer);
+            sendButton.disabled = false;
+            loadingIndicator.hidden = true;
+        }
+    }
+
+    composer.addEventListener("submit", event => {
+        event.preventDefault();
+        const message = messageInput.value.trim();
+        if (!message || sendButton.disabled) return;
+        chat.querySelectorAll(".diagnosis-option").forEach(b => b.disabled = true);
+        bubble(message, "user");
+        messageInput.value = "";
+        resizeInput();
+        send({message});
     });
-
-    // Ajuster la hauteur au chargement de la page
     resizeInput();
-
 });

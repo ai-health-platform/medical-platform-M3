@@ -3,11 +3,19 @@ from django.urls import reverse
 from unittest.mock import patch
 
 class UserResquestTests(TestCase):
+    def setUp(self):
+        transport = patch("webapp.services.orchestration_client.exchange",
+            side_effect=lambda p: (200, {"status":"success","type":"appointment",
+                                        "request_id":p["request_id"],"data":{}}))
+        transport.start()
+        self.addCleanup(transport.stop)
+
     def test_home_page_is_displayed(self):
         response=self.client.get(reverse("home"))
         
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Votre demande")
+        self.assertNotContains(response, chr(96)*3)
   
     @patch("webapp.views.classify_intent")  
     def test_valid_request_is_received(self, mock_classify):
@@ -305,7 +313,7 @@ class UserResquestTests(TestCase):
         )
         self.assertEqual(sent_request["intent"], "appointment")
         self.assertEqual(
-            sent_request["original_text"],
+            sent_request["message"],
             "Je souhaite prendre un rendez-vous."
         )
         

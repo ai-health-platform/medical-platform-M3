@@ -1,4 +1,16 @@
-# SQUELETTE D'ARCHITECTURE : aucune logique ici. À implémenter par le membre responsable.
-# 
-#
-# ROLE : CI : checkout, Python 3.12, installation, `manage.py check`, `manage.py test`, puis job `docker build`.
+name: M3
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: synthetic-ci-only
+      INTENT_BACKEND: stub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt
+      - run: python manage.py check && python manage.py test
+      - run: docker build -t integration-m3 .

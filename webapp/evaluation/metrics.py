@@ -1,7 +1,6 @@
 
 INTENTS = [
     "appointment",
-    "image_generation",
     "symptom_question",
     "general_question",
     "unknown",
