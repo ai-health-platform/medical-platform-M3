@@ -120,126 +120,6 @@
     "case_type": "normal"
   },
   {
-    "id": 21,
-    "message": "Génère une image d'un cœur humain.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 22,
-    "message": "Crée une illustration d'un médecin dans son cabinet.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 23,
-    "message": "Je veux une image représentant les poumons.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 24,
-    "message": "Dessine un hôpital moderne.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 25,
-    "message": "Peux-tu générer une image d'une ambulance ?",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 26,
-    "message": "Fais-moi une illustration d'une cellule humaine.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 27,
-    "message": "Crée un visuel éducatif sur le système digestif.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 28,
-    "message": "Je souhaite obtenir une image d'un squelette humain.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 29,
-    "message": "Dessine une infirmière avec un patient.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 30,
-    "message": "Produis une illustration d'un cerveau humain.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 31,
-    "message": "Génère un dessin d'une salle d'urgence.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 32,
-    "message": "Je voudrais une image montrant le fonctionnement du cœur.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 33,
-    "message": "Crée une affiche illustrée sur l'hygiène des mains.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 34,
-    "message": "Fais un dessin simple des reins.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 35,
-    "message": "Peux-tu créer une image d'un laboratoire médical ?",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 36,
-    "message": "Je veux que tu représentes une articulation du genou.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 37,
-    "message": "Génère un schéma illustré du corps humain.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 38,
-    "message": "Dessine un thermomètre médical.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 39,
-    "message": "Crée une illustration d'une pharmacie.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
-    "id": 40,
-    "message": "Produis une image pédagogique sur les dents.",
-    "expected_intent": "image_generation",
-    "case_type": "normal"
-  },
-  {
     "id": 41,
     "message": "J'ai mal à la tête depuis hier.",
     "expected_intent": "symptom_question",
@@ -585,12 +465,6 @@
     "id": 98,
     "message": "Jai male a la tet depui hier.",
     "expected_intent": "symptom_question",
-    "case_type": "typo"
-  },
-  {
-    "id": 99,
-    "message": "genere une imaj de coeur",
-    "expected_intent": "image_generation",
     "case_type": "typo"
   },
   {

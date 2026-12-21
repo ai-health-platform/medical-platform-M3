@@ -1,4 +1,148 @@
-# SQUELETTE D'ARCHITECTURE : aucune logique ici. À implémenter par le membre responsable.
-# 
-#
-# ROLE : Contrat OpenAPI 3.0 de M3 (/api/v1/messages, /api/v1/health).
+openapi: 3.0.3
+info: {title: Interface médicale, version: 1.0.0}
+servers: [{url: 'http://localhost:8003'}]
+paths:
+  /api/v1/health:
+    get:
+      responses:
+        '200':
+          description: Processus disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: {type: string, enum: [ok]}
+  /api/v1/messages:
+    post:
+      parameters:
+        - in: header
+          name: X-Request-ID
+          description: Prioritaire sur request_id. Sinon génération req- suivie de huit chiffres hexadécimaux.
+          schema: {$ref: '#/components/schemas/Id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              oneOf:
+                - required: [message]
+                  not:
+                    anyOf:
+                      - required: [diagnosis_state]
+                      - required: [answer]
+                - required: [diagnosis_state, answer]
+                  not: {required: [parameters]}
+              properties:
+                request_id: {$ref: '#/components/schemas/Id'}
+                message: {type: string, minLength: 1, maxLength: 2000}
+                parameters:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    preferred_date: {type: string, format: date}
+                    preferred_time: {type: string, pattern: '^([01][0-9]|2[0-3]):(00|30)$'}
+                    preferred_period: {type: string, enum: [morning, afternoon, evening]}
+                    specialty: {type: string, maxLength: 150}
+                    doctor: {type: string, maxLength: 150}
+                    contact: {type: string, maxLength: 254}
+                    patient_name: {type: string, maxLength: 150}
+                    reason: {type: string, maxLength: 500}
+                diagnosis_state: {type: string, minLength: 1, maxLength: 4096}
+                answer:
+                  type: object
+                  additionalProperties: false
+                  required: [question_id, value]
+                  properties:
+                    question_id: {type: string, minLength: 1}
+                    value: {oneOf: [{type: string}, {type: number}]}
+      responses:
+        '200':
+          description: Réponse publique
+          headers:
+            X-Request-ID: {schema: {$ref: '#/components/schemas/Id'}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status, type, request_id, data, disclaimer_required]
+                properties:
+                  status: {type: string, enum: [success]}
+                  type: {type: string, enum: [appointment, answer, clarification, question, diagnosis]}
+                  request_id: {$ref: '#/components/schemas/Id'}
+                  disclaimer_required: {type: boolean}
+                  data:
+                    type: object
+                    oneOf:
+                      - required: [outcome]
+                      - required: [answer, sources, fallback]
+                      - required: [message]
+                      - required: [state, next_question, diagnosis_state]
+                      - required: [state, stop_reason, hypotheses]
+                      - required: [state, emergency_message]
+                    properties:
+                      outcome: {type: string, enum: [confirmed, needs_information, slot_unavailable]}
+                      appointment: {type: object}
+                      missing_fields: {type: array, items: {type: string}}
+                      suggested_slots: {type: array, items: {type: object}}
+                      answer: {type: string}
+                      sources: {type: array, maxItems: 0, items: {type: object}}
+                      fallback: {type: boolean}
+                      message: {type: string}
+                      state: {type: string, enum: [in_progress, final, emergency]}
+                      next_question:
+                        type: object
+                        required: [question_id, text, options, answer_type]
+                        properties:
+                          question_id: {type: string}
+                          text: {type: string}
+                          options: {type: array, items: {type: string}}
+                          answer_type: {type: string}
+                      diagnosis_state: {type: string}
+                      stop_reason: {type: string}
+                      emergency_message: {type: string}
+                      hypotheses:
+                        type: array
+                        maxItems: 5
+                        items:
+                          type: object
+                          required: [disease, probability]
+                          properties:
+                            disease: {type: string}
+                            probability: {type: number, minimum: 0, maximum: 1}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+components:
+  schemas:
+    Id: {type: string, pattern: '^[a-zA-Z0-9_.-]{1,100}$'}
+  responses:
+    Error:
+      description: Erreur affichable
+      headers:
+        X-Request-ID: {schema: {$ref: '#/components/schemas/Id'}}
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, request_id, error]
+            properties:
+              status: {type: string, enum: [error]}
+              request_id: {$ref: '#/components/schemas/Id'}
+              error:
+                type: object
+                required: [code, message, retryable, details]
+                properties:
+                  code: {type: string, enum: [INVALID_REQUEST, UNAUTHORIZED, BUSINESS_ERROR, INTENT_NOT_ROUTABLE, INTERNAL_ERROR, INVALID_SERVICE_RESPONSE, SERVICE_UNAVAILABLE, SERVICE_TIMEOUT]}
+                  message: {type: string}
+                  retryable: {type: boolean}
+                  details: {type: object}

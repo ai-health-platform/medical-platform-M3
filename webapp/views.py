@@ -119,6 +119,8 @@ def home(request):
                     answer,
                 )
 
+                orchestration_request["message"] = "Réponse"
+                orchestration_request["answer"] = {"question_id": request.session.get("question_id"), "value": answer}
                 m4_response = send_to_m4(orchestration_request)
 
                 normalized_response = normalize_m4_response(
@@ -130,6 +132,7 @@ def home(request):
                     data = normalized_response.get("data") or {}
                     
                     if data.get("view") == "question":
+                        request.session["question_id"] = data.get("question_id")
                         context["question_view"] = (
                             validate_question_view(data)
                         )
@@ -155,7 +158,7 @@ def home(request):
 
                     else:
                         context["response_message"] = (
-                            "Votre demande a bien été reçue. "
+                            normalized_response.get("message") or "Votre demande a bien été reçue. "
                             "Elle a été transmise au service médical."
                         )
                         
@@ -310,11 +313,11 @@ def home(request):
                     orchestration_request = {
                         "request_id": request_id,
                         "intent": detected_intent,
-                        "original_text": original_message,
-                        "params": {},
+                        "message": original_message,
+                        "parameters": {},
                     }
 
-                    # Transmission à M4 (simulation)
+                    # Transmission à M4
                     m4_response = send_to_m4(orchestration_request)
 
                     # Normalisation de la réponse
@@ -328,6 +331,7 @@ def home(request):
                         data = normalized_response.get("data") or {}
 
                         if data.get("view") == "question":
+                            request.session["question_id"] = data.get("question_id")
                             context["question_view"] = validate_question_view(data)
 
                             request.session["diagnosis_state"] = (
@@ -355,7 +359,7 @@ def home(request):
 
                         else:
                             context["response_message"] = (
-                                "Votre demande a bien été reçue. "
+                                normalized_response.get("message") or "Votre demande a bien été reçue. "
                                 "Elle a été transmise au service médical."
                             )
                             context["response_type"] = "success"

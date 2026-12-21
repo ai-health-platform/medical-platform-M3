@@ -1,4 +1,5 @@
-"""ROLE : Point d'entrée gunicorn : config.wsgi:application.
+import os
+from django.core.wsgi import get_wsgi_application
 
-SQUELETTE D'ARCHITECTURE : aucune logique ici. À implémenter par le membre responsable.
-"""
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+application = get_wsgi_application()
