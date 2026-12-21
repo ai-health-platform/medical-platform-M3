@@ -1,4 +1,41 @@
-# SQUELETTE D'ARCHITECTURE : aucune logique ici. À implémenter par le membre responsable.
-# 
-#
-# ROLE : CI : checkout, Python 3.12, installation, `manage.py check`, `manage.py test`, puis job `docker build`.
+name: M3
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  check:
+    permissions: {contents: read, packages: write}
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: synthetic-ci-only
+      INTENT_BACKEND: stub
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node --test tests/appointment.test.cjs
+      - run: pip install -r requirements.txt
+      - run: python manage.py check && python manage.py test
+      - run: docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" --build-arg PYTHON_BASE=mirror.gcr.io/library/python:3.12-slim -t integration-m3 .
+      - name: Publish tested image to GHCR
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/integration/fix-m3')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOCAL_IMAGE: integration-m3
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          channel=integration
+          if [[ "$GITHUB_REF_NAME" == main ]]; then channel=main; fi
+          docker tag "$LOCAL_IMAGE" "$image:sha-$GITHUB_SHA"
+          docker push "$image:sha-$GITHUB_SHA"
+          head=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" | jq -er '.object.sha')
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            docker tag "$LOCAL_IMAGE" "$image:$channel"
+            docker push "$image:$channel"
+          fi
