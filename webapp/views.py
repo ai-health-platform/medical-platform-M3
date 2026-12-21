@@ -5,6 +5,7 @@ import uuid
 from webapp.services.orchestration_client import send_to_m4
 from webapp.services.response_handler import normalize_m4_response
 
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 from django.conf import settings
@@ -28,6 +29,7 @@ ORIGINAL_MESSAGE_KEY = "original_user_message"
 CLARIFICATION_TURNS_KEY = "clarification_turns"
 
 
+@login_required
 @require_http_methods(["GET", "POST"])
 def home(request):
 
