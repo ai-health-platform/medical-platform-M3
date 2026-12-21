@@ -2,7 +2,8 @@
 import os
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.contrib.auth import get_user_model
+from django.test import TestCase
 
 from webapp.services.intent_classifier import classify_intent
 
@@ -11,7 +12,10 @@ SLOT = " en cardiologie demain à 13h30 au nom de Test Gamma, contact gamma@exam
 
 
 @patch.dict(os.environ, INTENT_BACKEND="stub")
-class Audit(SimpleTestCase):
+class Audit(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user("test-fictif"))
+
     @patch("webapp.api.exchange", return_value=(200, {"status": "success"}))
     def test_symptoms_take_priority(self, exchange):
         for text in (CHEST, "Que faire ? " + CHEST, "Je voudrais une consultation, " + CHEST,

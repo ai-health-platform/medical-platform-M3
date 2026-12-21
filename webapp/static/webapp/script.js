@@ -71,6 +71,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 method: "POST", headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(body), signal: controller.signal
             });
+            if (response.status === 401) {
+                // Session expirée ou absente : retour à la page de connexion.
+                bubble("Votre session a expiré. Veuillez vous reconnecter.");
+                window.location.assign("/connexion?next=/");
+                return;
+            }
             const result = await response.json();
             if (result.error) return bubble(result.error.message);
             const d = result.data;

@@ -61,9 +61,19 @@ def prepare(body, rid):
     return dict(request_id=rid, intent=result["intent"], message=msg, parameters=params)
 
 
+# Exempté de CSRF : seul application/json est accepté (impossible sans CORS
+# depuis un autre site) et le cookie de session est SameSite=Lax.
 @csrf_exempt
 def messages(request):
     rid = "req-" + secrets.token_hex(4)
+    if not request.user.is_authenticated:
+        # Refus avant toute lecture du corps : rien n'est classé ni transmis à M4.
+        header = request.headers.get("X-Request-ID", "")
+        if re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", header):
+            rid = header
+        logger.info("request_id=%s status=%s", rid, 401)
+        return JsonResponse(failure(rid, 401), status=401,
+                            headers={"X-Request-ID": rid, "Cache-Control": "no-store"})
     try:
         if request.method != "POST" or request.content_type != "application/json" or len(request.body)>32768:
             raise ValueError
