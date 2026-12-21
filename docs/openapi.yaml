@@ -16,6 +16,8 @@ paths:
                   status: {type: string, enum: [ok]}
   /api/v1/messages:
     post:
+      description: Exige une session ouverte par /connexion ou /inscription. Sans session, 401 UNAUTHORIZED et aucun appel à M4.
+      security: [{SessionCookie: []}]
       parameters:
         - in: header
           name: X-Request-ID
@@ -123,6 +125,8 @@ paths:
         '503': {$ref: '#/components/responses/Error'}
         '504': {$ref: '#/components/responses/Error'}
 components:
+  securitySchemes:
+    SessionCookie: {type: apiKey, in: cookie, name: sessionid}
   schemas:
     Id: {type: string, pattern: '^[a-zA-Z0-9_.-]{1,100}$'}
   responses:

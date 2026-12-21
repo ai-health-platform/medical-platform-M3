@@ -91,14 +91,37 @@ ASGI_APPLICATION = "config.asgi.application"
 # BASE DE DONNEES
 # ==================================================
 
+# Comptes et sessions de M3 uniquement. En conteneur, M3_DB_PATH pointe vers
+# un volume (/app/var) pour que les comptes survivent à une recréation.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.getenv("M3_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+        "OPTIONS": {"timeout": 20},
     }
 }
 
-AUTH_PASSWORD_VALIDATORS = []
+# ==================================================
+# AUTHENTIFICATION
+# ==================================================
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+     "OPTIONS": {"min_length": 8}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LOGIN_URL = "connexion"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "connexion"
+
+# Sessions en base : la déconnexion invalide la session côté serveur.
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_AGE = int(os.getenv("SESSION_COOKIE_AGE_S", "28800"))
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
 
 # ==================================================
 # LANGUE ET TEMPS
@@ -223,5 +246,3 @@ LOGGING = {
         },
     },
 }
-
-SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"

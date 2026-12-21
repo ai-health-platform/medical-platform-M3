@@ -18,11 +18,13 @@ Seul composant exposé au navigateur : afficher l'interface, valider chaque dema
 - Transformer la réponse normalisée de M4 en réponse affichable (answer, appointment, clarification, question, diagnosis) ; déduire disclaimer_required
 - Traduire les erreurs en messages affichables, sans trace technique ; journaliser l'intention et la confiance sans le texte
 - Posséder la liste fermée des intentions, le jeu d'évaluation et l'évaluation de la détection (DV-07)
+- Authentifier les utilisateurs : inscription, connexion, déconnexion ; l'interface et `/api/v1/messages` exigent une session
 
 ## 3. Hors périmètre (ne pas faire)
 - Router vers M1/M2 (M4) ; exposer M4, un service ou un jeton au navigateur
 - Calculer un diagnostic ou donner un conseil médical (il affiche ce qu'il reçoit)
-- Lire ou modifier le jeton d'état ; conserver l'historique ou authentifier (hors version de base)
+- Lire ou modifier le jeton d'état ; conserver l'historique (hors version de base)
+- Transmettre l'identité de l'utilisateur à M4 ou aux services internes (étape ultérieure)
 - Gérer plusieurs intentions dans un message (OPT-07, reporté)
 
 ## 4. Qui appelle qui
@@ -32,12 +34,22 @@ Seul composant exposé au navigateur : afficher l'interface, valider chaque dema
 ## 5. Interfaces
 | Méthode | Chemin | Accès | Contenu |
 |---|---|---|---|
-| GET | `/` | Aucun | Interface web |
+| GET | `/` | Session (sinon redirection vers `/connexion`) | Interface web |
+| GET, POST | `/connexion`, `/inscription` | Aucun (formulaires avec jeton CSRF) | Connexion, création de compte |
+| POST | `/deconnexion` | Session + jeton CSRF | Fin de session côté serveur |
 | GET | `/api/v1/health` | Aucun | 200, status ok |
-| POST | `/api/v1/messages` | Aucun jeton côté navigateur | Corps : `message` (nouvelle demande) OU `diagnosis_state` + `answer{question_id,value}`. Réponse : status success ou error, request_id, type, data, data.diagnosis_state (si question), disclaimer_required |
+| POST | `/api/v1/messages` | Cookie de session (sinon 401 UNAUTHORIZED, rien n'est transmis à M4) ; aucun jeton interne côté navigateur | Corps : `message` (nouvelle demande) OU `diagnosis_state` + `answer{question_id,value}`. Réponse : status success ou error, request_id, type, data, data.diagnosis_state (si question), disclaimer_required |
 
 Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'erreur commun ; dates ISO 8601 avec décalage.
 
+
+## Authentification
+
+- Comptes Django (`django.contrib.auth`) propres à M3. Mots de passe hachés, au moins 8 caractères, ni trop courants ni uniquement numériques.
+- Sessions en base, cookie `HttpOnly` et `SameSite=Lax`, durée `SESSION_COOKIE_AGE_S` (8 h par défaut). La déconnexion invalide la session côté serveur.
+- Base SQLite : `M3_DB_PATH` (dans l'image : `/app/var/db.sqlite3`). Monter un volume sur `/app/var` pour conserver les comptes. Le conteneur applique les migrations à chaque démarrage.
+- Compte de démonstration optionnel : `M3_DEMO_USERNAME` et `M3_DEMO_PASSWORD` (valeurs fictives). Créé ou remis à jour au démarrage par `python manage.py creer_compte_demo`.
+- L'identité reste dans M3 : rien de nouveau n'est envoyé à M4.
 
 ## Démarrage et vérification
 
