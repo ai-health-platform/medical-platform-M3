@@ -37,6 +37,14 @@
             </div>
         </div>
 
+        <div class="sidebar-user">
+            <span class="user-label">Connecté : <strong>{{ user.get_username }}</strong></span>
+            <form method="POST" action="{% url 'deconnexion' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Se déconnecter</button>
+            </form>
+        </div>
+
         <div class="sidebar-footer">
             <span class="status-dot"></span>
             Interface en développement

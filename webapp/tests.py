@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from unittest.mock import patch
@@ -9,6 +10,7 @@ class UserResquestTests(TestCase):
                                         "request_id":p["request_id"],"data":{}}))
         transport.start()
         self.addCleanup(transport.stop)
+        self.client.force_login(get_user_model().objects.create_user("test-fictif"))
 
     def test_home_page_is_displayed(self):
         response=self.client.get(reverse("home"))

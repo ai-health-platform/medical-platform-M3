@@ -1,10 +1,14 @@
-from django.test import SimpleTestCase, override_settings
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
 from unittest.mock import patch
 import requests
 
 
 @override_settings(M4_INTERNAL_TOKEN="only-link-34")
-class Gateway(SimpleTestCase):
+class Gateway(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user("test-fictif"))
+
     def send(self, **body):
         return self.client.post("/api/v1/messages", body, content_type="application/json",
                                 HTTP_X_REQUEST_ID="req-00000001")
