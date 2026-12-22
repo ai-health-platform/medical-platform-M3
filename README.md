@@ -19,11 +19,12 @@ Seul composant exposé au navigateur : afficher l'interface, valider chaque dema
 - Traduire les erreurs en messages affichables, sans trace technique ; journaliser l'intention et la confiance sans le texte
 - Posséder la liste fermée des intentions, le jeu d'évaluation et l'évaluation de la détection (DV-07)
 - Authentifier les utilisateurs : inscription, connexion, déconnexion ; l'interface et `/api/v1/messages` exigent une session
+- Conserver l'historique des conversations de chaque compte : liste, reprise en lecture, suppression une par une
 
 ## 3. Hors périmètre (ne pas faire)
 - Router vers M1/M2 (M4) ; exposer M4, un service ou un jeton au navigateur
 - Calculer un diagnostic ou donner un conseil médical (il affiche ce qu'il reçoit)
-- Lire ou modifier le jeton d'état ; conserver l'historique (hors version de base)
+- Lire, modifier ou conserver le jeton d'état (jamais enregistré dans l'historique)
 - Transmettre l'identité de l'utilisateur à M4 ou aux services internes (étape ultérieure)
 - Gérer plusieurs intentions dans un message (OPT-07, reporté)
 
@@ -38,7 +39,9 @@ Seul composant exposé au navigateur : afficher l'interface, valider chaque dema
 | GET, POST | `/connexion`, `/inscription` | Aucun (formulaires avec jeton CSRF) | Connexion, création de compte |
 | POST | `/deconnexion` | Session + jeton CSRF | Fin de session côté serveur |
 | GET | `/api/v1/health` | Aucun | 200, status ok |
-| POST | `/api/v1/messages` | Cookie de session (sinon 401 UNAUTHORIZED, rien n'est transmis à M4) ; aucun jeton interne côté navigateur | Corps : `message` (nouvelle demande) OU `diagnosis_state` + `answer{question_id,value}`. Réponse : status success ou error, request_id, type, data, data.diagnosis_state (si question), disclaimer_required |
+| GET | `/api/v1/conversations` | Session | Conversations du compte (100 au plus, la plus récente d'abord) |
+| GET, DELETE | `/api/v1/conversations/<id>` | Session | Messages d'une conversation ; suppression définitive. Conversation d'un autre compte : 404 NOT_FOUND |
+| POST | `/api/v1/messages` | Cookie de session (sinon 401 UNAUTHORIZED, rien n'est transmis à M4) ; aucun jeton interne côté navigateur | Corps : `message` (nouvelle demande) OU `diagnosis_state` + `answer{question_id,value}`, et `conversation_id` facultatif. Réponse : status success ou error, request_id, type, data, data.diagnosis_state (si question), disclaimer_required |
 
 Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'erreur commun ; dates ISO 8601 avec décalage.
 
@@ -50,6 +53,14 @@ Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'e
 - Base SQLite : `M3_DB_PATH` (dans l'image : `/app/var/db.sqlite3`). Monter un volume sur `/app/var` pour conserver les comptes. Le conteneur applique les migrations à chaque démarrage.
 - Compte de démonstration optionnel : `M3_DEMO_USERNAME` et `M3_DEMO_PASSWORD` (valeurs fictives). Créé ou remis à jour au démarrage par `python manage.py creer_compte_demo`.
 - L'identité reste dans M3 : rien de nouveau n'est envoyé à M4.
+
+## Historique des conversations
+
+- Chaque échange réussi de `/api/v1/messages` est enregistré pour le compte connecté (tables `webapp_conversation` et `webapp_message`, même base que les comptes, volume `/app/var`). La réponse porte alors `conversation_id`, que l'interface renvoie avec le message suivant.
+- On enregistre le texte affiché : message de l'utilisateur et réponse publique. Jamais `diagnosis_state` : un diagnostic interrompu ne se reprend pas, l'interface invite à recommencer.
+- Les échecs (4xx, 5xx) et une réponse de diagnostic sans `conversation_id` ne sont pas enregistrés. Un échec d'enregistrement n'empêche pas la réponse (journal `history_error=1`, sans texte).
+- Une conversation d'un autre compte, inexistante ou mal formée répond 404 NOT_FOUND, sans appel à M4. Suppression une par une par l'utilisateur ; la suppression d'un compte efface ses conversations. Aucun effacement automatique. Les tables ne sont pas exposées dans l'admin Django.
+- La soumission HTML de secours (sans JavaScript) n'alimente pas l'historique.
 
 ## Démarrage et vérification
 

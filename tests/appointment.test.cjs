@@ -4,7 +4,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const source = fs.readFileSync("webapp/static/webapp/script.js","utf8");
 
-function page() {
+function page(extra={}) {
     const elements = [];
     function element() {
         const el = {value:"",style:{},dataset:{},children:[],focus(){},scrollIntoView(){},
@@ -18,8 +18,10 @@ function page() {
         querySelector:s=>s===".composer"? composer : element(),querySelectorAll:()=>[],
         createElement:element,addEventListener:(_,fn)=>fn()};
     async function fetch(url,opts){
+        // Lecture de l'historique (GET sans corps) : liste vide, rien d'envoyé.
+        if (!opts || !opts.body) return {ok:true,status:200,json:async()=>({data:{conversations:[]}})};
         sent.push(JSON.parse(opts.body));
-        return {json:async()=>({type:"appointment",data:{missing_fields:["patient_name","contact"]}})};
+        return {ok:true,status:200,json:async()=>({type:"appointment",data:{missing_fields:["patient_name","contact"]},...extra})};
     }
     vm.runInNewContext(source,{document,fetch,setTimeout,clearTimeout,AbortController});
     async function submit(s){
@@ -51,4 +53,12 @@ test("Une nouvelle demande ne reprend pas les coordonnées précédentes",async(
         await p.submit(text);
         assert.deepEqual(p.sent.at(-1),{message:text});
     }
+});
+
+test("La conversation renvoyée par le serveur est reprise au message suivant",async()=>{
+    const p=page({conversation_id:"c-fictive"});
+    await p.submit("Bonjour");
+    assert.deepEqual(p.sent[0],{message:"Bonjour"});
+    await p.submit("Quels sont les symptômes de la grippe ?");
+    assert.deepEqual(p.sent[1],{message:"Quels sont les symptômes de la grippe ?",conversation_id:"c-fictive"});
 });

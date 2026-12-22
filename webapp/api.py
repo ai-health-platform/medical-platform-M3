@@ -8,10 +8,22 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from . import history
 from .services import intent_classifier
 from .services.orchestration_client import exchange, failure
 
 logger = logging.getLogger("webapp")
+RID = re.compile(r"[a-zA-Z0-9_.-]{1,100}")
+
+
+class NotFound(Exception):
+    """Conversation inexistante ou appartenant à un autre compte (réponse 404 identique)."""
+
+
+def not_found(rid):
+    # Construit ici : le code NOT_FOUND ne concerne que l'historique de M3, pas le transport vers M4.
+    return {"status": "error", "request_id": rid, "error": {
+        "code": "NOT_FOUND", "message": "Conversation introuvable.", "retryable": False, "details": {}}}
 PARAMS = {"contact":254, "patient_name":150, "doctor":150, "specialty":150,
           "preferred_date":10, "preferred_time":5, "preferred_period":10, "reason":500}
 
@@ -61,19 +73,30 @@ def prepare(body, rid):
     return dict(request_id=rid, intent=result["intent"], message=msg, parameters=params)
 
 
+def respond(rid, status, obj):
+    logger.info("request_id=%s status=%s", rid, status)
+    return JsonResponse(obj, status=status, headers={"X-Request-ID":rid, "Cache-Control":"no-store"})
+
+
+def header_rid(request):
+    header = request.headers.get("X-Request-ID", "")
+    return header if RID.fullmatch(header) else "req-" + secrets.token_hex(4)
+
+
+def unauthorized(request):
+    # Refus avant toute lecture du corps : rien n'est classé, enregistré ni transmis à M4.
+    rid = header_rid(request)
+    return respond(rid, 401, failure(rid, 401))
+
+
 # Exempté de CSRF : seul application/json est accepté (impossible sans CORS
 # depuis un autre site) et le cookie de session est SameSite=Lax.
 @csrf_exempt
 def messages(request):
-    rid = "req-" + secrets.token_hex(4)
     if not request.user.is_authenticated:
-        # Refus avant toute lecture du corps : rien n'est classé ni transmis à M4.
-        header = request.headers.get("X-Request-ID", "")
-        if re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", header):
-            rid = header
-        logger.info("request_id=%s status=%s", rid, 401)
-        return JsonResponse(failure(rid, 401), status=401,
-                            headers={"X-Request-ID": rid, "Cache-Control": "no-store"})
+        return unauthorized(request)
+    rid = "req-" + secrets.token_hex(4)
+    conversation = None
     try:
         if request.method != "POST" or request.content_type != "application/json" or len(request.body)>32768:
             raise ValueError
@@ -81,18 +104,60 @@ def messages(request):
         if not isinstance(body, dict):
             raise ValueError
         candidate = request.headers.get("X-Request-ID") or body.get("request_id", rid)
-        if not isinstance(candidate,str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", candidate):
+        if not isinstance(candidate,str) or not RID.fullmatch(candidate):
             raise ValueError
         rid = candidate
+        if "conversation_id" in body:
+            conversation = history.owned(request.user, body.pop("conversation_id"))
+            if conversation is None:
+                raise NotFound
         payload = prepare(body, rid)
         if payload["intent"] == "unknown":
             status, obj = 200, dict(status="success", type="clarification", request_id=rid,
                 disclaimer_required=False, data={"message":payload["clarification"]})
         else:
             status, obj = exchange(payload)
+    except NotFound:
+        status, obj = 404, not_found(rid)
     except (ValueError, TypeError, KeyError, RecursionError):
         status, obj = 400, failure(rid,400)
     except Exception:
         status, obj = 500, failure(rid,500)
-    logger.info("request_id=%s status=%s", rid, status)
-    return JsonResponse(obj, status=status, headers={"X-Request-ID":rid, "Cache-Control":"no-store"})
+    # Historique : seulement les échanges réussis ; une réponse de diagnostic sans conversation
+    # n'en crée pas. Un échec d'enregistrement ne change pas la réponse.
+    if (status == 200 and obj.get("status") == "success" and obj.get("type")
+            and (conversation is not None or "message" in body)):
+        text = body["message"] if "message" in body else str(body["answer"]["value"])
+        try:
+            obj["conversation_id"] = str(history.record(request.user, conversation, text, obj).id)
+        except Exception:
+            logger.error("request_id=%s history_error=1", rid)
+    return respond(rid, status, obj)
+
+
+@csrf_exempt
+def conversations(request):
+    if not request.user.is_authenticated:
+        return unauthorized(request)
+    rid = header_rid(request)
+    if request.method != "GET":
+        return respond(rid, 400, failure(rid, 400))
+    return respond(rid, 200, {"status": "success", "request_id": rid,
+                              "data": {"conversations": history.listing(request.user)}})
+
+
+# DELETE n'est pas une méthode « simple » : un autre site ne peut l'envoyer sans CORS.
+@csrf_exempt
+def conversation(request, cid):
+    if not request.user.is_authenticated:
+        return unauthorized(request)
+    rid = header_rid(request)
+    if request.method not in ("GET", "DELETE"):
+        return respond(rid, 400, failure(rid, 400))
+    item = history.owned(request.user, cid)
+    if item is None:
+        return respond(rid, 404, not_found(rid))
+    if request.method == "DELETE":
+        item.delete()
+        return respond(rid, 200, {"status": "success", "request_id": rid, "data": {"deleted": True}})
+    return respond(rid, 200, {"status": "success", "request_id": rid, "data": history.detail(item)})

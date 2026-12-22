@@ -16,7 +16,7 @@ paths:
                   status: {type: string, enum: [ok]}
   /api/v1/messages:
     post:
-      description: Exige une session ouverte par /connexion ou /inscription. Sans session, 401 UNAUTHORIZED et aucun appel à M4.
+      description: Exige une session ouverte par /connexion ou /inscription. Sans session, 401 UNAUTHORIZED et aucun appel à M4. Un échange réussi est enregistré dans l'historique du compte (sans diagnosis_state) et renvoie conversation_id ; une réponse de diagnostic sans conversation_id n'est pas enregistrée. conversation_id inconnu ou d'un autre compte, 404 NOT_FOUND sans appel à M4.
       security: [{SessionCookie: []}]
       parameters:
         - in: header
@@ -40,6 +40,7 @@ paths:
                   not: {required: [parameters]}
               properties:
                 request_id: {$ref: '#/components/schemas/Id'}
+                conversation_id: {$ref: '#/components/schemas/ConversationId'}
                 message: {type: string, minLength: 1, maxLength: 2000}
                 parameters:
                   type: object
@@ -76,6 +77,7 @@ paths:
                   status: {type: string, enum: [success]}
                   type: {type: string, enum: [appointment, answer, clarification, question, diagnosis]}
                   request_id: {$ref: '#/components/schemas/Id'}
+                  conversation_id: {$ref: '#/components/schemas/ConversationId'}
                   disclaimer_required: {type: boolean}
                   data:
                     type: object
@@ -118,17 +120,117 @@ paths:
                             probability: {type: number, minimum: 0, maximum: 1}
         '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
         '500': {$ref: '#/components/responses/Error'}
         '502': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
         '504': {$ref: '#/components/responses/Error'}
+  /api/v1/conversations:
+    get:
+      description: Conversations du compte connecté, la plus récente d'abord (100 au plus).
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Liste
+          headers:
+            X-Request-ID: {schema: {$ref: '#/components/schemas/Id'}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, request_id, data]
+                properties:
+                  status: {type: string, enum: [success]}
+                  request_id: {$ref: '#/components/schemas/Id'}
+                  data:
+                    type: object
+                    required: [conversations]
+                    properties:
+                      conversations:
+                        type: array
+                        items: {$ref: '#/components/schemas/ConversationSummary'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /api/v1/conversations/{conversation_id}:
+    parameters:
+      - in: path
+        name: conversation_id
+        required: true
+        schema: {$ref: '#/components/schemas/ConversationId'}
+    get:
+      description: Messages d'une conversation du compte connecté (texte affiché, jamais diagnosis_state).
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Conversation
+          headers:
+            X-Request-ID: {schema: {$ref: '#/components/schemas/Id'}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, request_id, data]
+                properties:
+                  status: {type: string, enum: [success]}
+                  request_id: {$ref: '#/components/schemas/Id'}
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/ConversationSummary'
+                      - type: object
+                        required: [messages]
+                        properties:
+                          messages:
+                            type: array
+                            items:
+                              type: object
+                              required: [role, type, content, created_at]
+                              properties:
+                                role: {type: string, enum: [user, assistant]}
+                                type: {type: string, description: "text pour l'utilisateur, sinon le type de la réponse publique"}
+                                content: {type: object, description: "{text} pour l'utilisateur ; {type, disclaimer_required, data} pour l'assistant"}
+                                created_at: {type: string, format: date-time}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    delete:
+      description: Supprime définitivement une conversation du compte connecté et ses messages.
+      security: [{SessionCookie: []}]
+      responses:
+        '200':
+          description: Supprimée
+          headers:
+            X-Request-ID: {schema: {$ref: '#/components/schemas/Id'}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, request_id, data]
+                properties:
+                  status: {type: string, enum: [success]}
+                  request_id: {$ref: '#/components/schemas/Id'}
+                  data:
+                    type: object
+                    required: [deleted]
+                    properties:
+                      deleted: {type: boolean, enum: [true]}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     SessionCookie: {type: apiKey, in: cookie, name: sessionid}
   schemas:
     Id: {type: string, pattern: '^[a-zA-Z0-9_.-]{1,100}$'}
+    ConversationId: {type: string, format: uuid}
+    ConversationSummary:
+      type: object
+      required: [id, title, updated_at]
+      properties:
+        id: {$ref: '#/components/schemas/ConversationId'}
+        title: {type: string, maxLength: 80}
+        updated_at: {type: string, format: date-time}
   responses:
     Error:
       description: Erreur affichable
@@ -146,7 +248,7 @@ components:
                 type: object
                 required: [code, message, retryable, details]
                 properties:
-                  code: {type: string, enum: [INVALID_REQUEST, UNAUTHORIZED, BUSINESS_ERROR, INTENT_NOT_ROUTABLE, INTERNAL_ERROR, INVALID_SERVICE_RESPONSE, SERVICE_UNAVAILABLE, SERVICE_TIMEOUT]}
+                  code: {type: string, enum: [INVALID_REQUEST, UNAUTHORIZED, NOT_FOUND, BUSINESS_ERROR, INTENT_NOT_ROUTABLE, INTERNAL_ERROR, INVALID_SERVICE_RESPONSE, SERVICE_UNAVAILABLE, SERVICE_TIMEOUT]}
                   message: {type: string}
                   retryable: {type: boolean}
                   details: {type: object}
