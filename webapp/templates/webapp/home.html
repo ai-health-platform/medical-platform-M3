@@ -18,7 +18,7 @@
     <!-- Barre latérale -->
     <aside class="sidebar">
 
-        {% include "webapp/_marque.html" with clair=True %}
+        {% include "webapp/_marque.html" with clair=True vers_accueil=True %}
 
         <a href="{% url 'home' %}?new=1" class="new-chat">
             <span aria-hidden="true">＋</span>
@@ -58,7 +58,7 @@
         <header class="topbar">
 
             <div class="mobile-brand">
-                {% include "webapp/_marque.html" %}
+                {% include "webapp/_marque.html" with vers_accueil=True %}
             </div>
 
             <span class="topbar-label">
