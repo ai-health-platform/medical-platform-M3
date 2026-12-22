@@ -45,6 +45,23 @@ document.addEventListener("DOMContentLoaded", function () {
         return content;
     }
 
+    // Libellés lisibles des réponses ; la valeur envoyée au serveur reste inchangée.
+    const answerLabels = {oui: "Oui", non: "Non", ne_sait_pas: "Je ne sais pas"};
+    const answerLabel = value => answerLabels[value] ||
+        (String(value).charAt(0).toUpperCase() + String(value).slice(1)).replace(/_/g, " ");
+
+    // Rappel médical : une seule fois par conversation, en note discrète
+    // (il reste affiché en permanence sous la zone de saisie).
+    let disclaimerShown = false;
+    function medicalNote() {
+        if (disclaimerShown) return;
+        disclaimerShown = true;
+        const note = document.createElement("p");
+        note.className = "medical-note";
+        note.textContent = "Ces informations ne remplacent pas un avis médical.";
+        chat.append(note);
+    }
+
     // Un seul brouillon en mémoire, jamais envoyé sans relecture.
     let pending = null;
     function clearDraft() {
@@ -58,6 +75,177 @@ document.addEventListener("DOMContentLoaded", function () {
         resizeInput();
         messageInput.focus();
         bubble("Relisez et complétez la demande, puis cliquez sur Envoyer pour la transmettre.");
+    }
+
+    // Formulaire de rendez-vous : les informations manquantes sont saisies champ par champ
+    // et envoyées telles quelles dans "parameters", sans extraction depuis le texte.
+    // Les créneaux proposés sont les créneaux libres lus dans M1 (via M4) pour la date choisie.
+    const SPECIALTIES = ["Cardiologie", "Généraliste", "IRM", "Ophtalmologie", "Pédiatrie", "Scannerie"];
+    const FIELD_LABELS = {patient_name: "Nom du patient", contact: "Téléphone ou courriel", specialty: "Spécialité",
+        preferred_date: "Date", slot: "Créneau libre"};
+    const plain = text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    // Les heures de M1 sont des heures de planning : affichées telles quelles, sans conversion.
+    const hour = iso => String(iso).slice(11, 16);
+    const longDate = day => new Date(day + "T12:00:00Z").toLocaleDateString("fr-FR",
+        {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
+
+    function option(select, value, text) {
+        const item = document.createElement("option");
+        item.value = value;
+        item.textContent = text;
+        select.append(item);
+        return item;
+    }
+
+    async function freeSlots(day, specialty) {
+        const query = "date=" + encodeURIComponent(day) + (specialty ? "&specialty=" + encodeURIComponent(specialty) : "");
+        const response = await fetch("/api/v1/availability?" + query, {headers: {"Accept": "application/json"}});
+        if (expired(response)) return null;
+        if (!response.ok) throw new Error("indisponible");
+        const slots = (await response.json()).data.slots;
+        if (!Array.isArray(slots)) throw new Error("invalide");
+        return slots;
+    }
+
+    function appointmentForm(node, body, fields) {
+        const known = Object.assign({}, body.parameters || {});
+        const form = document.createElement("form");
+        form.className = "appointment-form";
+        const controls = {};
+        function field(key, control, wide) {
+            const label = document.createElement("label");
+            label.className = "appointment-field" + (wide ? " is-wide" : "");
+            const caption = document.createElement("span");
+            caption.textContent = FIELD_LABELS[key];
+            control.name = key;
+            label.append(caption, control);
+            form.append(label);
+            controls[key] = control;
+            return label;
+        }
+        const wanted = new Set(fields);
+        const scheduling = ["preferred_date", "preferred_time", "doctor"].some(k => wanted.has(k));
+        if (wanted.has("patient_name")) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.required = true;
+            input.maxLength = 150;
+            input.autocomplete = "off";
+            input.placeholder = "Ex. : Patient Fictif";
+            field("patient_name", input, true);
+        }
+        if (wanted.has("contact")) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.required = true;
+            input.maxLength = 254;
+            input.autocomplete = "off";
+            input.placeholder = "Ex. : patient@example.com ou 06 00 00 00 00";
+            input.pattern = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+|\\+?[0-9 .\\-]{8,20}";
+            input.title = "Un courriel ou un numéro de téléphone (fictifs).";
+            field("contact", input, true);
+        }
+        if (wanted.has("specialty") || scheduling) {
+            const select = document.createElement("select");
+            select.required = wanted.has("specialty");
+            option(select, "", "Toutes les spécialités");
+            const guess = known.specialty || SPECIALTIES.find(name => plain(body.message || "").includes(plain(name)));
+            for (const name of SPECIALTIES) option(select, name, name).selected = name === guess;
+            if (guess) select.value = guess;
+            field("specialty", select);
+        }
+        let status = null;
+        if (scheduling) {
+            const input = document.createElement("input");
+            input.type = "date";
+            input.required = true;
+            const today = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            input.min = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+            if (known.preferred_date) input.value = known.preferred_date;
+            field("preferred_date", input);
+            const slot = document.createElement("select");
+            slot.required = true;
+            slot.disabled = true;
+            option(slot, "", "Choisissez d'abord une date");
+            field("slot", slot, true);
+            status = document.createElement("small");
+            status.className = "appointment-status";
+            form.append(status);
+
+            let generation = 0;
+            const load = async () => {
+                const day = input.value;
+                const turn = ++generation;
+                slot.replaceChildren && slot.replaceChildren();
+                slot.disabled = true;
+                if (!day) {
+                    option(slot, "", "Choisissez d'abord une date");
+                    status.textContent = "";
+                    return;
+                }
+                option(slot, "", "Recherche des créneaux libres…");
+                status.textContent = "";
+                try {
+                    const slots = await freeSlots(day, controls.specialty && controls.specialty.value);
+                    if (turn !== generation || slots === null) return;
+                    slot.replaceChildren && slot.replaceChildren();
+                    if (!slots.length) {
+                        option(slot, "", "Aucun créneau libre ce jour-là");
+                        status.textContent = "Essayez une autre date ou une autre spécialité.";
+                        return;
+                    }
+                    option(slot, "", "Choisir un créneau (" + slots.length + " libre" + (slots.length > 1 ? "s" : "") + ")");
+                    for (const item of slots) {
+                        const label = hour(item.start) + " · " + item.doctor + (controls.specialty && controls.specialty.value ? "" : " · " + item.specialty);
+                        option(slot, JSON.stringify([hour(item.start), item.doctor, item.specialty]), label);
+                    }
+                    slot.disabled = false;
+                } catch {
+                    if (turn !== generation) return;
+                    slot.replaceChildren && slot.replaceChildren();
+                    option(slot, "", "Créneaux indisponibles pour le moment");
+                    status.textContent = "Le service de rendez-vous ne répond pas. Réessayez dans un instant.";
+                }
+            };
+            input.addEventListener("change", load);
+            if (controls.specialty) controls.specialty.addEventListener("change", load);
+            if (input.value) load();
+        }
+
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "appointment-submit";
+        submit.textContent = "Réserver ce rendez-vous";
+        form.append(submit);
+        form.onsubmit = event => {
+            event.preventDefault();
+            if (sendButton.disabled) return;
+            const parameters = Object.assign({}, known);
+            const summary = [];
+            for (const key of ["patient_name", "contact"]) {
+                const value = controls[key] ? String(controls[key].value || "").trim() : "";
+                if (!value) continue;
+                parameters[key] = value;
+                summary.push(FIELD_LABELS[key] + " : " + value);
+            }
+            if (controls.slot && controls.slot.value) {
+                const [time, doctor, specialty] = JSON.parse(controls.slot.value);
+                Object.assign(parameters, {preferred_date: controls.preferred_date.value, preferred_time: time, doctor, specialty});
+                summary.push("Rendez-vous : " + longDate(controls.preferred_date.value) + " à " + time + " avec " + doctor);
+            } else if (controls.specialty && controls.specialty.value) {
+                parameters.specialty = controls.specialty.value;
+                summary.push("Spécialité : " + controls.specialty.value);
+            }
+            Object.values(controls).forEach(control => control.disabled = true);
+            submit.disabled = true;
+            pending = null;
+            bubble(summary.join(" · "), "user");
+            send({message: body.message, parameters});
+        };
+        node.append(form);
+        pending = {message: body.message, edit: submit};
+        return form;
     }
 
     // Conversation en cours (historique du compte), reprise depuis l'adresse /?c=<id>.
@@ -79,43 +267,55 @@ document.addEventListener("DOMContentLoaded", function () {
         if (result.type === "question") {
             const q = d.next_question;
             const node = bubble(q.text);
+            node.className = "message-text is-question";
+            const options = document.createElement("div");
+            options.className = "diagnosis-options";
             for (const value of q.options) {
                 const button = document.createElement("button");
+                button.type = "button";
                 button.className = "diagnosis-option";
-                button.textContent = value;
+                button.textContent = answerLabel(value);
                 if (live) {
                     button.onclick = () => {
                         if (sendButton.disabled) return;
                         node.querySelectorAll("button").forEach(b => b.disabled = true);
-                        bubble(value, "user");
+                        button.className = "diagnosis-option is-chosen";
+                        bubble(answerLabel(value), "user");
                         send({diagnosis_state:d.diagnosis_state, answer:{question_id:q.question_id, value}});
                     };
                 } else {
                     button.disabled = true;
                 }
-                node.append(button);
+                options.append(button);
             }
+            node.append(options);
         } else if (result.type === "appointment") {
-            if (d.appointment) bubble("Rendez-vous confirmé le " + new Date(d.appointment.start).toLocaleString("fr-FR") + " avec " + d.appointment.doctor);
+            if (d.appointment) {
+                const node = bubble("Rendez-vous confirmé");
+                node.className = "message-text is-confirmed";
+                const detail = document.createElement("span");
+                detail.className = "confirmed-detail";
+                detail.textContent = longDate(String(d.appointment.start).slice(0, 10)) +
+                    " à " + hour(d.appointment.start) + " · " + d.appointment.doctor;
+                node.append(detail);
+            }
             else if (d.missing_fields) {
                 const labels = {patient_name:"nom du patient", contact:"téléphone ou courriel", preferred_date:"date", specialty:"spécialité", doctor:"médecin"};
-                const node = bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". ");
-                if (live) {
-                    const edit = document.createElement("button");
-                    edit.type = "button";
-                    edit.className = "diagnosis-option";
-                    edit.textContent = "Compléter ma demande";
-                    edit.onclick = () => review(messageInput.value.trim());
-                    pending = {message: body.message, edit};
-                    node.append(edit);
+                if (live && body.message) {
+                    appointmentForm(bubble("Pour réserver, complétez ces informations :"), body, d.missing_fields);
+                } else {
+                    bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". ");
                 }
+            }
+            else if (live && body.message) {
+                appointmentForm(bubble("Ce créneau est indisponible. Choisissez une autre date ou une autre heure :"), body, ["preferred_date"]);
             }
             else bubble("Ce créneau est indisponible.");
         } else {
             bubble(d.message || d.answer || d.emergency_message ||
                 (d.hypotheses.length ? "Hypothèses indicatives : " + d.hypotheses.map(h => h.disease).join(", ") : "Consultez un professionnel de santé."));
         }
-        if (result.disclaimer_required) bubble("Ces informations ne remplacent pas un avis médical.");
+        if (result.disclaimer_required) medicalNote();
     }
 
     function expired(response) {
@@ -227,7 +427,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const welcome = document.querySelector(".welcome");
             if (welcome && welcome.remove) welcome.remove();
             for (const m of messages) {
-                if (m.role === "user") bubble(m.content.text, "user");
+                if (m.role === "user") bubble(answerLabels[m.content.text] || m.content.text, "user");
                 else render(m.content, {}, false);
             }
             const last = messages[messages.length - 1];
