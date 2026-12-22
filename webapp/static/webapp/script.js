@@ -79,40 +79,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Formulaire de rendez-vous : les informations manquantes sont saisies champ par champ
     // et envoyées telles quelles dans "parameters", sans extraction depuis le texte.
-    // Spécialités, médecins et créneaux : planning fictif de démonstration de M1.
-    const DOCTORS = {
-        "Cardiologie": ["Dr Demo 01"],
-        "Généraliste": ["Dr Demo 02", "Dr Demo 07", "Dr Demo 08"],
-        "IRM": ["Dr Demo 04", "Dr Demo 10"],
-        "Ophtalmologie": ["Dr Demo 06", "Dr Demo 12"],
-        "Pédiatrie": ["Dr Demo 05", "Dr Demo 11"],
-        "Scannerie": ["Dr Demo 03", "Dr Demo 09"]
-    };
-    const SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"];
+    // Les créneaux proposés sont les créneaux libres lus dans M1 (via M4) pour la date choisie.
+    const SPECIALTIES = ["Cardiologie", "Généraliste", "IRM", "Ophtalmologie", "Pédiatrie", "Scannerie"];
     const FIELD_LABELS = {patient_name: "Nom du patient", contact: "Téléphone ou courriel", specialty: "Spécialité",
-        doctor: "Médecin", preferred_date: "Date", preferred_time: "Heure"};
+        preferred_date: "Date", slot: "Créneau libre"};
+    const plain = text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    // Les heures de M1 sont des heures de planning : affichées telles quelles, sans conversion.
+    const hour = iso => String(iso).slice(11, 16);
+    const longDate = day => new Date(day + "T12:00:00Z").toLocaleDateString("fr-FR",
+        {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
 
-    function choice(name, values, first) {
-        const select = document.createElement("select");
-        select.name = name;
-        const fill = list => {
-            select.replaceChildren && select.replaceChildren();
-            if (first) {
-                const option = document.createElement("option");
-                option.value = "";
-                option.textContent = first;
-                select.append(option);
-            }
-            for (const value of list) {
-                const option = document.createElement("option");
-                option.value = value;
-                option.textContent = value;
-                select.append(option);
-            }
-        };
-        fill(values);
-        select.refill = fill;
-        return select;
+    function option(select, value, text) {
+        const item = document.createElement("option");
+        item.value = value;
+        item.textContent = text;
+        select.append(item);
+        return item;
+    }
+
+    async function freeSlots(day, specialty) {
+        const query = "date=" + encodeURIComponent(day) + (specialty ? "&specialty=" + encodeURIComponent(specialty) : "");
+        const response = await fetch("/api/v1/availability?" + query, {headers: {"Accept": "application/json"}});
+        if (expired(response)) return null;
+        if (!response.ok) throw new Error("indisponible");
+        const slots = (await response.json()).data.slots;
+        if (!Array.isArray(slots)) throw new Error("invalide");
+        return slots;
     }
 
     function appointmentForm(node, body, fields) {
@@ -129,9 +121,10 @@ document.addEventListener("DOMContentLoaded", function () {
             label.append(caption, control);
             form.append(label);
             controls[key] = control;
+            return label;
         }
         const wanted = new Set(fields);
-        if (wanted.has("preferred_date")) wanted.add("preferred_time");
+        const scheduling = ["preferred_date", "preferred_time", "doctor"].some(k => wanted.has(k));
         if (wanted.has("patient_name")) {
             const input = document.createElement("input");
             input.type = "text";
@@ -152,29 +145,73 @@ document.addEventListener("DOMContentLoaded", function () {
             input.title = "Un courriel ou un numéro de téléphone (fictifs).";
             field("contact", input, true);
         }
-        if (wanted.has("specialty")) {
-            const select = choice("specialty", Object.keys(DOCTORS), "Choisir une spécialité");
-            select.required = true;
+        if (wanted.has("specialty") || scheduling) {
+            const select = document.createElement("select");
+            select.required = wanted.has("specialty");
+            option(select, "", "Toutes les spécialités");
+            const guess = known.specialty || SPECIALTIES.find(name => plain(body.message || "").includes(plain(name)));
+            for (const name of SPECIALTIES) option(select, name, name).selected = name === guess;
+            if (guess) select.value = guess;
             field("specialty", select);
         }
-        if (wanted.has("doctor")) {
-            const specialty = known.specialty || null;
-            const all = specialty && DOCTORS[specialty] ? DOCTORS[specialty] : [].concat(...Object.values(DOCTORS));
-            const select = choice("doctor", all, "Choisir un médecin");
-            select.required = true;
-            field("doctor", select);
-            if (controls.specialty) controls.specialty.onchange = () => select.refill(DOCTORS[controls.specialty.value] || all);
-        }
-        if (wanted.has("preferred_date")) {
+        let status = null;
+        if (scheduling) {
             const input = document.createElement("input");
             input.type = "date";
             input.required = true;
             const today = new Date();
             const pad = n => String(n).padStart(2, "0");
             input.min = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+            if (known.preferred_date) input.value = known.preferred_date;
             field("preferred_date", input);
+            const slot = document.createElement("select");
+            slot.required = true;
+            slot.disabled = true;
+            option(slot, "", "Choisissez d'abord une date");
+            field("slot", slot, true);
+            status = document.createElement("small");
+            status.className = "appointment-status";
+            form.append(status);
+
+            let generation = 0;
+            const load = async () => {
+                const day = input.value;
+                const turn = ++generation;
+                slot.replaceChildren && slot.replaceChildren();
+                slot.disabled = true;
+                if (!day) {
+                    option(slot, "", "Choisissez d'abord une date");
+                    status.textContent = "";
+                    return;
+                }
+                option(slot, "", "Recherche des créneaux libres…");
+                status.textContent = "";
+                try {
+                    const slots = await freeSlots(day, controls.specialty && controls.specialty.value);
+                    if (turn !== generation || slots === null) return;
+                    slot.replaceChildren && slot.replaceChildren();
+                    if (!slots.length) {
+                        option(slot, "", "Aucun créneau libre ce jour-là");
+                        status.textContent = "Essayez une autre date ou une autre spécialité.";
+                        return;
+                    }
+                    option(slot, "", "Choisir un créneau (" + slots.length + " libre" + (slots.length > 1 ? "s" : "") + ")");
+                    for (const item of slots) {
+                        const label = hour(item.start) + " · " + item.doctor + (controls.specialty && controls.specialty.value ? "" : " · " + item.specialty);
+                        option(slot, JSON.stringify([hour(item.start), item.doctor, item.specialty]), label);
+                    }
+                    slot.disabled = false;
+                } catch {
+                    if (turn !== generation) return;
+                    slot.replaceChildren && slot.replaceChildren();
+                    option(slot, "", "Créneaux indisponibles pour le moment");
+                    status.textContent = "Le service de rendez-vous ne répond pas. Réessayez dans un instant.";
+                }
+            };
+            input.addEventListener("change", load);
+            if (controls.specialty) controls.specialty.addEventListener("change", load);
+            if (input.value) load();
         }
-        if (wanted.has("preferred_time")) field("preferred_time", choice("preferred_time", SLOTS, "Peu importe"));
 
         const submit = document.createElement("button");
         submit.type = "submit";
@@ -186,12 +223,19 @@ document.addEventListener("DOMContentLoaded", function () {
             if (sendButton.disabled) return;
             const parameters = Object.assign({}, known);
             const summary = [];
-            for (const [key, control] of Object.entries(controls)) {
-                const value = String(control.value || "").trim();
+            for (const key of ["patient_name", "contact"]) {
+                const value = controls[key] ? String(controls[key].value || "").trim() : "";
                 if (!value) continue;
                 parameters[key] = value;
-                summary.push(FIELD_LABELS[key] + " : " + (key === "preferred_date"
-                    ? new Date(value + "T00:00").toLocaleDateString("fr-FR") : value));
+                summary.push(FIELD_LABELS[key] + " : " + value);
+            }
+            if (controls.slot && controls.slot.value) {
+                const [time, doctor, specialty] = JSON.parse(controls.slot.value);
+                Object.assign(parameters, {preferred_date: controls.preferred_date.value, preferred_time: time, doctor, specialty});
+                summary.push("Rendez-vous : " + longDate(controls.preferred_date.value) + " à " + time + " avec " + doctor);
+            } else if (controls.specialty && controls.specialty.value) {
+                parameters.specialty = controls.specialty.value;
+                summary.push("Spécialité : " + controls.specialty.value);
             }
             Object.values(controls).forEach(control => control.disabled = true);
             submit.disabled = true;
@@ -247,13 +291,12 @@ document.addEventListener("DOMContentLoaded", function () {
             node.append(options);
         } else if (result.type === "appointment") {
             if (d.appointment) {
-                const start = new Date(d.appointment.start);
                 const node = bubble("Rendez-vous confirmé");
                 node.className = "message-text is-confirmed";
                 const detail = document.createElement("span");
                 detail.className = "confirmed-detail";
-                detail.textContent = start.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}) +
-                    " à " + start.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) + " · " + d.appointment.doctor;
+                detail.textContent = longDate(String(d.appointment.start).slice(0, 10)) +
+                    " à " + hour(d.appointment.start) + " · " + d.appointment.doctor;
                 node.append(detail);
             }
             else if (d.missing_fields) {
