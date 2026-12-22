@@ -214,6 +214,28 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 # ==================================================
+# DÉPLOIEMENT HTTPS (derrière un proxy inverse)
+# ==================================================
+
+# Origines autorisées pour les formulaires (inscription, connexion) servis en HTTPS,
+# par exemple "https://orya.example". Vide en local.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+# M3_HTTPS=1 : le proxy termine TLS et transmet X-Forwarded-Proto.
+# Pas de redirection ici : le proxy s'en charge et la sonde de santé reste en HTTP interne.
+if os.getenv("M3_HTTPS", "0") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+
+# ==================================================
 # JOURNALISATION
 # ==================================================
 
