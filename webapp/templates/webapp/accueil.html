@@ -8,15 +8,12 @@
     <meta name="description" content="{{ plateforme_nom }} : prendre un rendez-vous, poser une question de santé et être orienté selon ses symptômes, en quelques mots.">
     <title>{{ plateforme_nom }} — votre assistant de santé</title>
     <link rel="preload" href="{% static 'webapp/fonts/newsreader-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
     <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
     <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
 <body class="public page-accueil">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
-
-<div class="announce">
-    Plateforme de démonstration <span>— données fictives uniquement. Cet assistant ne remplace pas un avis médical.</span>
-</div>
 
 <header class="site-header">
     <div class="container header-bar">

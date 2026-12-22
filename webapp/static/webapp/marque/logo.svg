@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Logo provisoire">
-  <!-- Logo provisoire : remplacer ce fichier par le logo définitif (même nom). -->
-  <rect width="40" height="40" rx="12" fill="#002237"/>
-  <circle cx="29" cy="11" r="5" fill="#ffb39d"/>
-  <path d="M17 10h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#b8d4ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Orya">
+  <!-- Logo Orya : une bulle de conversation et l'aiguille d'une boussole (orienter). -->
+  <rect width="64" height="64" rx="16" fill="#002237"/>
+  <circle cx="32" cy="31" r="17" fill="none" stroke="#b8d4ff" stroke-width="4"/>
+  <path d="M19 42 L15 51 L25 47" fill="none" stroke="#b8d4ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 16 L37 31 L27 31 Z" fill="#ffb39d"/>
+  <path d="M27 31 L37 31 L32 46 Z" fill="#ffffff"/>
 </svg>

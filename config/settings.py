@@ -115,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # Nom affiché de la plateforme (pages publiques). Le logo est webapp/static/webapp/marque/logo.svg.
-PLATFORM_NAME = os.getenv("M3_PLATFORM_NAME", "").strip() or "Santé Assistant"
+PLATFORM_NAME = os.getenv("M3_PLATFORM_NAME", "").strip() or "Orya"
 
 LOGIN_URL = "connexion"
 LOGIN_REDIRECT_URL = "home"
