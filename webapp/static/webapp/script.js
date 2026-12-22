@@ -45,6 +45,23 @@ document.addEventListener("DOMContentLoaded", function () {
         return content;
     }
 
+    // Libellés lisibles des réponses ; la valeur envoyée au serveur reste inchangée.
+    const answerLabels = {oui: "Oui", non: "Non", ne_sait_pas: "Je ne sais pas"};
+    const answerLabel = value => answerLabels[value] ||
+        (String(value).charAt(0).toUpperCase() + String(value).slice(1)).replace(/_/g, " ");
+
+    // Rappel médical : une seule fois par conversation, en note discrète
+    // (il reste affiché en permanence sous la zone de saisie).
+    let disclaimerShown = false;
+    function medicalNote() {
+        if (disclaimerShown) return;
+        disclaimerShown = true;
+        const note = document.createElement("p");
+        note.className = "medical-note";
+        note.textContent = "Ces informations ne remplacent pas un avis médical.";
+        chat.append(note);
+    }
+
     // Un seul brouillon en mémoire, jamais envoyé sans relecture.
     let pending = null;
     function clearDraft() {
@@ -79,22 +96,28 @@ document.addEventListener("DOMContentLoaded", function () {
         if (result.type === "question") {
             const q = d.next_question;
             const node = bubble(q.text);
+            node.className = "message-text is-question";
+            const options = document.createElement("div");
+            options.className = "diagnosis-options";
             for (const value of q.options) {
                 const button = document.createElement("button");
+                button.type = "button";
                 button.className = "diagnosis-option";
-                button.textContent = value;
+                button.textContent = answerLabel(value);
                 if (live) {
                     button.onclick = () => {
                         if (sendButton.disabled) return;
                         node.querySelectorAll("button").forEach(b => b.disabled = true);
-                        bubble(value, "user");
+                        button.className = "diagnosis-option is-chosen";
+                        bubble(answerLabel(value), "user");
                         send({diagnosis_state:d.diagnosis_state, answer:{question_id:q.question_id, value}});
                     };
                 } else {
                     button.disabled = true;
                 }
-                node.append(button);
+                options.append(button);
             }
+            node.append(options);
         } else if (result.type === "appointment") {
             if (d.appointment) bubble("Rendez-vous confirmé le " + new Date(d.appointment.start).toLocaleString("fr-FR") + " avec " + d.appointment.doctor);
             else if (d.missing_fields) {
@@ -115,7 +138,7 @@ document.addEventListener("DOMContentLoaded", function () {
             bubble(d.message || d.answer || d.emergency_message ||
                 (d.hypotheses.length ? "Hypothèses indicatives : " + d.hypotheses.map(h => h.disease).join(", ") : "Consultez un professionnel de santé."));
         }
-        if (result.disclaimer_required) bubble("Ces informations ne remplacent pas un avis médical.");
+        if (result.disclaimer_required) medicalNote();
     }
 
     function expired(response) {
@@ -227,7 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const welcome = document.querySelector(".welcome");
             if (welcome && welcome.remove) welcome.remove();
             for (const m of messages) {
-                if (m.role === "user") bubble(m.content.text, "user");
+                if (m.role === "user") bubble(answerLabels[m.content.text] || m.content.text, "user");
                 else render(m.content, {}, false);
             }
             const last = messages[messages.length - 1];
