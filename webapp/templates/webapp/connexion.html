@@ -4,37 +4,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10283a">
-    <title>Connexion — Santé Assistant</title>
+    <meta name="theme-color" content="#002237">
+    <title>Connexion — {{ plateforme_nom }}</title>
     <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
+    <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
 <body class="public">
 <div class="auth-shell">
 
     <aside class="auth-aside">
-        <span class="halo halo-1" aria-hidden="true"></span>
-        <span class="halo halo-2" aria-hidden="true"></span>
-        <a href="{% url 'home' %}" class="logo">
-            <span class="logo-mark" aria-hidden="true">✚</span>
-            Santé Assistant
-        </a>
+        {% include "webapp/_marque.html" with clair=True %}
         <div class="auth-aside-body">
-            <h2>Content de vous <em>revoir</em>.</h2>
-            <ul class="benefits">
+            <span class="eyebrow rise rise-1">Espace personnel</span>
+            <h2 data-split>Content de vous <em>revoir</em>.</h2>
+            <ul class="benefits rise rise-1">
                 <li>Reprenez vos conversations là où vous les avez laissées</li>
                 <li>Posez une nouvelle question à tout moment</li>
             </ul>
-            <div class="mini-chat" aria-hidden="true">
-                <div class="mock-bubble mock-user">Quels sont les symptômes de la grippe ?</div>
-                <div class="mock-bubble mock-bot">Fièvre, courbatures et fatigue sont fréquents…</div>
+            <div class="ui-card rise rise-2" aria-hidden="true">
+                <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
+                <div class="ui-body">
+                    <div class="ui-question">Quels sont les symptômes de la grippe&nbsp;?</div>
+                </div>
+            </div>
+            <div class="ui-card ui-list rise rise-3" aria-hidden="true">
+                <div class="ui-row">
+                    <span class="ui-icon">?</span>
+                    <span><span class="ui-title">Réponse disponible</span><span class="ui-sub">Fièvre, courbatures et fatigue sont fréquentes…</span></span>
+                    <span class="ui-go">›</span>
+                </div>
             </div>
         </div>
         <p class="auth-aside-foot">Exemple illustratif, données fictives.</p>
     </aside>
 
-    <main class="auth-main">
+    <main class="auth-main grid-diag">
         <div class="auth-top">Pas encore de compte ?<a href="{% url 'inscription' %}">Créer un compte</a></div>
-        <div class="auth-panel">
+        <div class="auth-panel rise rise-1">
             <h1>Connexion</h1>
             <p class="auth-intro">Connectez-vous pour accéder à votre assistant de santé.</p>
 
@@ -62,7 +68,7 @@
 
                 <input type="hidden" name="next" value="{{ next }}">
 
-                <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+                <button type="submit" class="btn btn-navy btn-block">Se connecter</button>
             </form>
 
             <p class="auth-legal">Plateforme de démonstration : utilisez uniquement des données fictives.</p>

@@ -54,6 +54,12 @@ Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'e
 - Compte de démonstration optionnel : `M3_DEMO_USERNAME` et `M3_DEMO_PASSWORD` (valeurs fictives). Créé ou remis à jour au démarrage par `python manage.py creer_compte_demo`.
 - L'identité reste dans M3 : rien de nouveau n'est envoyé à M4.
 
+## Pages publiques et marque
+
+- `/` affiche aux visiteurs une page d'accueil (services, fonctionnement, engagements) qui mène à `/inscription`, puis directement au chatbot. Connexion et inscription utilisent la même charte (`webapp/static/webapp/public.css`, animations dans `public.js`, sans dépendance externe ; tout reste visible sans JavaScript ou avec « réduire les animations »).
+- Nom affiché : `M3_PLATFORM_NAME` (par défaut « Santé Assistant »). Logo : remplacer `webapp/static/webapp/marque/logo.svg` (logo provisoire, même nom de fichier). Les deux sont repris par `templates/webapp/_marque.html`.
+- Polices Inter et Newsreader servies par M3 (`webapp/static/webapp/fonts/`, licence SIL OFL jointe) : aucune requête vers un tiers.
+
 ## Historique des conversations
 
 - Chaque échange réussi de `/api/v1/messages` est enregistré pour le compte connecté (tables `webapp_conversation` et `webapp_message`, même base que les comptes, volume `/app/var`). La réponse porte alors `conversation_id`, que l'interface renvoie avec le message suivant.

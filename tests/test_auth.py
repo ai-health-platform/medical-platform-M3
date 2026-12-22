@@ -43,6 +43,13 @@ class AccesProtege(TestCase):
         self.assertNotContains(r, 'id="conversation-list"')
         self.assertNotContains(r, "csrfmiddlewaretoken")
 
+    def test_nom_de_plateforme_configurable(self):
+        with self.settings(PLATFORM_NAME="Nom Fictif"):
+            for url in ("/", "/connexion", "/inscription"):
+                r = self.client.get(url)
+                self.assertContains(r, "Nom Fictif")
+                self.assertContains(r, "webapp/marque/logo.svg")
+
     def test_envoi_anonyme_sur_accueil_redirige_vers_connexion(self):
         r = self.client.post("/", {"message": "x"})
         self.assertRedirects(r, "/connexion?next=/", fetch_redirect_response=False)
