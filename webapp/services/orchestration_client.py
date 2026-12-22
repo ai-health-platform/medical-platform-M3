@@ -109,6 +109,39 @@ def exchange(payload):
         return 502, failure(rid, 502)
 
 
+SLOT_KEYS = ("date", "start", "end", "doctor", "specialty")
+
+
+def availability(rid, params):
+    """Créneaux libres, lus par M4 dans M1 (lecture seule, aucune donnée patient)."""
+    try:
+        response = requests.get(settings.M4_BASE_URL.rstrip("/") + "/v1/availability",
+            params=params, headers={"X-Request-ID": rid, "X-Internal-Token": settings.M4_INTERNAL_TOKEN},
+            timeout=min(settings.M4_TIMEOUT_S, 15), allow_redirects=False)
+    except requests.Timeout:
+        return 504, failure(rid, 504)
+    except requests.RequestException:
+        return 503, failure(rid, 503)
+    try:
+        obj = response.json()
+        if obj["request_id"] != rid:
+            raise ValueError
+        status = response.status_code
+        if status in ERRORS and obj["status"] == "error" and obj["error"]["code"] == ERRORS[status][0]:
+            return status, failure(rid, status)
+        if status != 200 or obj["status"] != "success" or not isinstance(obj["data"]["slots"], list):
+            raise ValueError
+        slots = []
+        for item in obj["data"]["slots"]:
+            slot = {k: item[k] for k in SLOT_KEYS}
+            if not all(isinstance(v, str) and v for v in slot.values()):
+                raise ValueError
+            slots.append(slot)
+        return 200, {"status": "success", "request_id": rid, "data": {"slots": slots}}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return 502, failure(rid, 502)
+
+
 def send_to_m4(payload):
     """Adaptateur pour le formulaire HTML sans JavaScript."""
     status, obj = exchange(payload)

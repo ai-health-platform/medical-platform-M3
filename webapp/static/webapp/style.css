@@ -741,6 +741,12 @@ a { -webkit-tap-highlight-color: transparent; }
 .appointment-field input:disabled,
 .appointment-field select:disabled { opacity: 0.6; cursor: default; }
 
+.appointment-status { grid-column: 1 / -1; margin-top: -4px; color: #7a4a3a; font-size: 13px; }
+
+.appointment-status:empty { display: none; }
+
+.appointment-field select:disabled { color: #6b7380; }
+
 .appointment-submit {
     grid-column: 1 / -1;
     min-height: 50px;

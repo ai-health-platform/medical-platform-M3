@@ -10,7 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from . import history
 from .services import intent_classifier
-from .services.orchestration_client import exchange, failure
+from .services.orchestration_client import availability as fetch_availability, exchange, failure
 
 logger = logging.getLogger("webapp")
 RID = re.compile(r"[a-zA-Z0-9_.-]{1,100}")
@@ -161,3 +161,26 @@ def conversation(request, cid):
         item.delete()
         return respond(rid, 200, {"status": "success", "request_id": rid, "data": {"deleted": True}})
     return respond(rid, 200, {"status": "success", "request_id": rid, "data": history.detail(item)})
+
+
+def availability(request):
+    """Créneaux libres d'une journée, pour le formulaire de rendez-vous du chatbot."""
+    if not request.user.is_authenticated:
+        return unauthorized(request)
+    rid = header_rid(request)
+    query = request.GET
+    try:
+        if request.method != "GET" or set(query.keys()) - {"date", "specialty", "doctor"}:
+            raise ValueError
+        day = date.fromisoformat(query["date"])
+        params = {"date_from": day.isoformat(), "date_to": day.isoformat(), "limit": 100}
+        for key in ("specialty", "doctor"):
+            value = query.get(key, "").strip()
+            if len(value) > PARAMS[key]:
+                raise ValueError
+            if value:
+                params[key] = value
+    except (KeyError, ValueError):
+        return respond(rid, 400, failure(rid, 400))
+    status, obj = fetch_availability(rid, params)
+    return respond(rid, status, obj)
