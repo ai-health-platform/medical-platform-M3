@@ -4,51 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7faf9">
+    <meta name="theme-color" content="#10283a">
     <title>Connexion — Santé Assistant</title>
-    <link rel="stylesheet" href="{% static 'webapp/style.css' %}">
+    <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
 </head>
-<body class="auth-page">
-<main class="auth-card">
+<body class="public">
+<div class="auth-shell">
 
-    <div class="brand auth-brand">
-        <span class="brand-icon"><span class="icon">✚</span></span>
-        <span>Santé Assistant</span>
-    </div>
+    <aside class="auth-aside">
+        <span class="halo halo-1" aria-hidden="true"></span>
+        <span class="halo halo-2" aria-hidden="true"></span>
+        <a href="{% url 'home' %}" class="logo">
+            <span class="logo-mark" aria-hidden="true">✚</span>
+            Santé Assistant
+        </a>
+        <div class="auth-aside-body">
+            <h2>Content de vous <em>revoir</em>.</h2>
+            <ul class="benefits">
+                <li>Reprenez vos conversations là où vous les avez laissées</li>
+                <li>Posez une nouvelle question à tout moment</li>
+            </ul>
+            <div class="mini-chat" aria-hidden="true">
+                <div class="mock-bubble mock-user">Quels sont les symptômes de la grippe ?</div>
+                <div class="mock-bubble mock-bot">Fièvre, courbatures et fatigue sont fréquents…</div>
+            </div>
+        </div>
+        <p class="auth-aside-foot">Exemple illustratif, données fictives.</p>
+    </aside>
 
-    <h1>Connexion</h1>
-    <p class="auth-intro">Connectez-vous pour accéder à l'assistant.</p>
+    <main class="auth-main">
+        <div class="auth-top">Pas encore de compte ?<a href="{% url 'inscription' %}">Créer un compte</a></div>
+        <div class="auth-panel">
+            <h1>Connexion</h1>
+            <p class="auth-intro">Connectez-vous pour accéder à votre assistant de santé.</p>
 
-    {% if form.errors %}
-    <div class="message-text error-message auth-error" role="alert">
-        <p>Identifiant ou mot de passe incorrect.</p>
-    </div>
-    {% endif %}
+            {% if form.errors %}
+            <div class="auth-error" role="alert">
+                <p>Identifiant ou mot de passe incorrect.</p>
+            </div>
+            {% endif %}
 
-    <form method="POST" action="{% url 'connexion' %}" class="auth-form">
-        {% csrf_token %}
+            <form method="POST" action="{% url 'connexion' %}" class="auth-form">
+                {% csrf_token %}
 
-        <label for="{{ form.username.id_for_label }}">Identifiant</label>
-        <input type="text" name="username" id="{{ form.username.id_for_label }}"
-               value="{{ form.username.value|default_if_none:'' }}"
-               autocomplete="username" autocapitalize="none" maxlength="150" required autofocus>
+                <div class="field">
+                    <label for="{{ form.username.id_for_label }}">Identifiant</label>
+                    <input type="text" name="username" id="{{ form.username.id_for_label }}"
+                           value="{{ form.username.value|default_if_none:'' }}"
+                           autocomplete="username" autocapitalize="none" maxlength="150" required autofocus>
+                </div>
 
-        <label for="{{ form.password.id_for_label }}">Mot de passe</label>
-        <input type="password" name="password" id="{{ form.password.id_for_label }}"
-               autocomplete="current-password" required>
+                <div class="field">
+                    <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+                    <input type="password" name="password" id="{{ form.password.id_for_label }}"
+                           autocomplete="current-password" required>
+                </div>
 
-        <input type="hidden" name="next" value="{{ next }}">
+                <input type="hidden" name="next" value="{{ next }}">
 
-        <button type="submit" class="auth-submit">Se connecter</button>
-    </form>
+                <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+            </form>
 
-    <p class="auth-switch">
-        Pas encore de compte ? <a href="{% url 'inscription' %}">Créer un compte</a>
-    </p>
+            <p class="auth-legal">Plateforme de démonstration : utilisez uniquement des données fictives.</p>
+        </div>
+    </main>
 
-    <p class="composer-hint">
-        Démonstration : utilisez uniquement des données fictives.
-    </p>
-</main>
+</div>
 </body>
 </html>

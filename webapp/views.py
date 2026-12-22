@@ -5,7 +5,7 @@ import uuid
 from webapp.services.orchestration_client import send_to_m4
 from webapp.services.response_handler import normalize_m4_response
 
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 from django.conf import settings
@@ -29,9 +29,17 @@ ORIGINAL_MESSAGE_KEY = "original_user_message"
 CLARIFICATION_TURNS_KEY = "clarification_turns"
 
 
-@login_required
 @require_http_methods(["GET", "POST"])
 def home(request):
+    """Accueil public pour les visiteurs, chatbot pour les utilisateurs connectés."""
+    if not request.user.is_authenticated:
+        if request.method == "GET":
+            return render(request, "webapp/accueil.html")
+        return redirect_to_login(request.get_full_path())
+    return chat(request)
+
+
+def chat(request):
 
     # Réinitialiser le cycle de clarification
     if request.method == "GET" and request.GET.get("new") == "1":

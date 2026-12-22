@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f5ef">
+    <meta name="description" content="Santé Assistant : prendre un rendez-vous, poser une question de santé et être orienté selon ses symptômes, en quelques mots.">
+    <title>Santé Assistant — votre assistant de santé</title>
+    <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
+</head>
+<body class="public">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<div class="announce">
+    <strong>Plateforme de démonstration</strong> — utilisez uniquement des données fictives. Cet assistant ne remplace pas un avis médical.
+</div>
+
+<header class="site-header">
+    <div class="container">
+        <a href="{% url 'home' %}" class="logo">
+            <span class="logo-mark" aria-hidden="true">✚</span>
+            Santé Assistant
+        </a>
+        <nav class="site-nav" aria-label="Sections">
+            <a href="#services">Services</a>
+            <a href="#fonctionnement">Comment ça marche</a>
+            <a href="#engagements">Engagements</a>
+        </nav>
+        <div class="header-actions">
+            <a href="{% url 'connexion' %}" class="text-link">Se connecter</a>
+            <a href="{% url 'inscription' %}" class="btn btn-primary btn-sm">Créer un compte</a>
+        </div>
+    </div>
+</header>
+
+<main id="contenu">
+
+    <section class="hero">
+        <div class="container">
+            <div>
+                <span class="eyebrow">Assistant de santé intelligent</span>
+                <h1>Votre santé, <em>orientée</em> en quelques mots.</h1>
+                <p class="hero-lead">
+                    Décrivez votre besoin comme vous le diriez à un proche&nbsp;: l'assistant
+                    prend votre rendez-vous, répond à vos questions de santé ou vous guide
+                    selon vos symptômes.
+                </p>
+                <div class="hero-actions">
+                    <a href="{% url 'inscription' %}" class="btn btn-primary">Commencer maintenant</a>
+                    <a href="{% url 'connexion' %}" class="text-link">J'ai déjà un compte →</a>
+                </div>
+                <ul class="trust-row">
+                    <li>Compte personnel protégé</li>
+                    <li>Historique sous votre contrôle</li>
+                    <li>Réponse en quelques secondes</li>
+                </ul>
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+                <span class="halo halo-1"></span>
+                <span class="halo halo-2"></span>
+                <span class="halo halo-3"></span>
+
+                <div class="chat-mock">
+                    <div class="chat-mock-head">
+                        <span class="logo-mark">✚</span>
+                        Santé Assistant
+                        <span class="online">en ligne</span>
+                    </div>
+                    <div class="chat-mock-body">
+                        <div class="mock-bubble mock-user">J'ai de la fièvre et une toux depuis deux jours.</div>
+                        <div class="mock-bubble mock-bot">Je vais vous poser quelques questions. Avez-vous des difficultés à respirer&nbsp;?</div>
+                        <div class="mock-chips"><span>oui</span><span>non</span><span>je ne sais pas</span></div>
+                        <div class="mock-note">Ces informations ne remplacent pas un avis médical.</div>
+                    </div>
+                </div>
+
+                <div class="float-card">
+                    <span class="float-icon">📅</span>
+                    <span><strong>Rendez-vous confirmé</strong>Cardiologie · demain 11:30</span>
+                </div>
+
+                <span class="visual-caption">Exemple illustratif, données fictives</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white" id="services">
+        <div class="container">
+            <div class="section-head">
+                <span class="kicker">Services</span>
+                <h2>Un seul échange pour trois besoins</h2>
+                <p>L'assistant comprend votre demande et l'oriente vers le bon service, sans formulaire à remplir.</p>
+            </div>
+            <div class="cards">
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">📅</div>
+                    <h3>Prendre rendez-vous</h3>
+                    <p>Indiquez la spécialité et vos disponibilités&nbsp;: l'assistant cherche un créneau libre et vous le confirme.</p>
+                    <span class="example">« Un rendez-vous en cardiologie demain matin »</span>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">♡</div>
+                    <h3>Orientation des symptômes</h3>
+                    <p>Quelques questions simples pour faire le point et savoir s'il faut consulter, ou agir sans attendre.</p>
+                    <span class="example">« J'ai de la fièvre et je tousse »</span>
+                </article>
+                <article class="card">
+                    <div class="card-icon" aria-hidden="true">ⓘ</div>
+                    <h3>Questions de santé</h3>
+                    <p>Des réponses claires aux questions générales, accompagnées d'un rappel lorsqu'un avis médical s'impose.</p>
+                    <span class="example">« Quels sont les symptômes de la grippe&nbsp;? »</span>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="fonctionnement">
+        <div class="container">
+            <div class="section-head">
+                <span class="kicker">Comment ça marche</span>
+                <h2>Prêt en moins d'une minute</h2>
+            </div>
+            <ol class="steps">
+                <li>
+                    <h3>Créez votre compte</h3>
+                    <p>Un identifiant et un mot de passe suffisent. Aucune donnée médicale n'est demandée.</p>
+                </li>
+                <li>
+                    <h3>Décrivez votre besoin</h3>
+                    <p>Écrivez librement&nbsp;: l'assistant comprend et vous pose des questions si nécessaire.</p>
+                </li>
+                <li>
+                    <h3>Retrouvez vos échanges</h3>
+                    <p>Vos conversations restent dans votre espace&nbsp;; vous pouvez les rouvrir ou les supprimer.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="section section-white" id="engagements">
+        <div class="container">
+            <div class="section-head">
+                <span class="kicker">Engagements</span>
+                <h2>Votre santé mérite de la prudence</h2>
+            </div>
+            <div class="pledges">
+                <div class="pledge">
+                    <h3>Accès personnel</h3>
+                    <p>Seul votre compte accède à vos conversations. Votre session expire automatiquement.</p>
+                </div>
+                <div class="pledge">
+                    <h3>Vous décidez</h3>
+                    <p>Supprimez une conversation quand vous le souhaitez, définitivement.</p>
+                </div>
+                <div class="pledge">
+                    <h3>Transparence</h3>
+                    <p>Les hypothèses proposées sont indicatives et toujours accompagnées d'un avertissement.</p>
+                </div>
+                <div class="pledge pledge-alert">
+                    <h3>En cas d'urgence</h3>
+                    <p>N'utilisez pas l'assistant&nbsp;: contactez immédiatement les services d'urgence.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-band">
+        <span class="halo halo-1" aria-hidden="true"></span>
+        <span class="halo halo-2" aria-hidden="true"></span>
+        <div class="container">
+            <h2>Posez votre première question.</h2>
+            <p>Créez votre compte en quelques secondes et commencez la conversation.</p>
+            <div class="hero-actions">
+                <a href="{% url 'inscription' %}" class="btn btn-light">Créer un compte</a>
+                <a href="{% url 'connexion' %}" class="text-link">Se connecter →</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div>
+            <a href="{% url 'home' %}" class="logo">
+                <span class="logo-mark" aria-hidden="true">✚</span>
+                Santé Assistant
+            </a>
+            <p class="footer-note">Projet de démonstration. Les informations fournies ne constituent pas un diagnostic et ne remplacent pas l'avis d'un professionnel de santé.</p>
+        </div>
+        <div>
+            <h4>Accès</h4>
+            <ul>
+                <li><a href="{% url 'inscription' %}">Créer un compte</a></li>
+                <li><a href="{% url 'connexion' %}">Se connecter</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Découvrir</h4>
+            <ul>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#fonctionnement">Comment ça marche</a></li>
+                <li><a href="#engagements">Engagements</a></li>
+            </ul>
+        </div>
+        <div class="footer-bottom">© 2026 Santé Assistant — données fictives uniquement.</div>
+    </div>
+</footer>
+</body>
+</html>

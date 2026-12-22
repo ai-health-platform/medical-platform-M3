@@ -35,7 +35,7 @@ Seul composant exposé au navigateur : afficher l'interface, valider chaque dema
 ## 5. Interfaces
 | Méthode | Chemin | Accès | Contenu |
 |---|---|---|---|
-| GET | `/` | Session (sinon redirection vers `/connexion`) | Interface web |
+| GET | `/` | Aucun pour l'accueil public ; session pour le chatbot | Page d'accueil (visiteur) ou chatbot (utilisateur connecté) |
 | GET, POST | `/connexion`, `/inscription` | Aucun (formulaires avec jeton CSRF) | Connexion, création de compte |
 | POST | `/deconnexion` | Session + jeton CSRF | Fin de session côté serveur |
 | GET | `/api/v1/health` | Aucun | 200, status ok |
