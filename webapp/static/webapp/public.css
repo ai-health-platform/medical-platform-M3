@@ -1407,14 +1407,23 @@ body.public {
 /* Scènes épinglées : grand écran, JavaScript actif */
 
 @media (min-width: 992px) {
-    .js .hero-pin { height: 230vh; }
+    /* Le bandeau passe au-dessus de la scène marine, qui démarre sous le rideau :
+       dès que le rideau couvre l'écran, le bandeau s'efface et les chapitres sont déjà là. */
+    .js .hero-pin {
+        position: relative;
+        z-index: 2;
+        height: 200vh;
+    }
 
     .js .hero-sticky {
         position: sticky;
         top: 0;
         height: 100vh;
         overflow: hidden;
+        background: var(--paper);
     }
+
+    .js .hero-pin.is-covered .hero-sticky { visibility: hidden; }
 
     .js .hero {
         height: 100%;
@@ -1435,7 +1444,11 @@ body.public {
 
     .js .curtain-grid { opacity: calc(var(--c, 0) * 1.4 - 0.4); }
 
-    .js .chapters { height: 420vh; }
+    .js .chapters {
+        z-index: 1;
+        height: 420vh;
+        margin-top: -100vh;
+    }
 
     .js .chapters-sticky {
         position: sticky;

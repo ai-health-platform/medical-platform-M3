@@ -153,8 +153,10 @@
 
         // Rideau : le bandeau reste en place, le panneau marine monte et l'efface.
         if (heroPin) {
-            const c = pinned ? clamp((pinProgress(heroPin) - 0.08) / 0.92) : 0;
+            // Montée lente au début puis rapide à la fin : l'écran n'est presque jamais tout marine sans contenu.
+            const c = pinned ? Math.pow(clamp((pinProgress(heroPin) - 0.08) / 0.92), 1.7) : 0;
             heroPin.style.setProperty("--c", c.toFixed(4));
+            heroPin.classList.toggle("is-covered", pinned && c >= 1);
         }
 
         if (!chaptersBox) return;
@@ -168,7 +170,10 @@
         // Chapitres : chacun occupe une part égale du défilement de la scène.
         const p = pinProgress(chaptersBox);
         const n = chapters.length;
-        const index = Math.min(n - 1, Math.floor(p * n));
+        // Tant que la scène n'est pas en haut de l'écran, aucun chapitre n'est actif :
+        // le premier entre en animation au moment où le rideau achève de monter.
+        const started = chaptersBox.getBoundingClientRect().top <= 1;
+        const index = started ? Math.min(n - 1, Math.floor(p * n)) : -1;
         const local = clamp(p * n - index);
         chaptersBox.style.setProperty("--g", clamp(0.25 + p * 6).toFixed(3));
         chapters.forEach((chapter, i) => chapter.classList.toggle("is-active", i === index));
