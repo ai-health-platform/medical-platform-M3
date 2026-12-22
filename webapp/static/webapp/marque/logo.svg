@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Logo provisoire">
+  <!-- Logo provisoire : remplacer ce fichier par le logo définitif (même nom). -->
+  <rect width="40" height="40" rx="12" fill="#002237"/>
+  <circle cx="29" cy="11" r="5" fill="#ffb39d"/>
+  <path d="M17 10h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#b8d4ff"/>
+</svg>

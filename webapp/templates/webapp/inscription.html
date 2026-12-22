@@ -4,38 +4,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10283a">
-    <title>Créer un compte — Santé Assistant</title>
+    <meta name="theme-color" content="#002237">
+    <title>Créer un compte — {{ plateforme_nom }}</title>
     <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
+    <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
 <body class="public">
 <div class="auth-shell">
 
     <aside class="auth-aside">
-        <span class="halo halo-1" aria-hidden="true"></span>
-        <span class="halo halo-2" aria-hidden="true"></span>
-        <a href="{% url 'home' %}" class="logo">
-            <span class="logo-mark" aria-hidden="true">✚</span>
-            Santé Assistant
-        </a>
+        {% include "webapp/_marque.html" with clair=True %}
         <div class="auth-aside-body">
-            <h2>Un compte, et votre assistant de santé est <em>prêt</em>.</h2>
-            <ul class="benefits">
+            <span class="eyebrow rise rise-1">Inscription gratuite</span>
+            <h2 data-split>Un compte, et votre assistant de santé est <em>prêt</em>.</h2>
+            <ul class="benefits rise rise-1">
                 <li>Rendez-vous, questions de santé et orientation des symptômes au même endroit</li>
                 <li>Vos conversations conservées dans votre espace personnel</li>
                 <li>Suppression d'une conversation à tout moment</li>
             </ul>
-            <div class="mini-chat" aria-hidden="true">
-                <div class="mock-bubble mock-user">Je voudrais un rendez-vous en cardiologie demain matin.</div>
-                <div class="mock-bubble mock-bot">Rendez-vous confirmé demain à 11:30.</div>
+            <div class="ui-card rise rise-2" aria-hidden="true">
+                <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
+                <div class="ui-body">
+                    <div class="ui-question">Je voudrais un rendez-vous en cardiologie demain matin.</div>
+                </div>
+            </div>
+            <div class="ui-card ui-list rise rise-3" aria-hidden="true">
+                <div class="ui-row">
+                    <span class="ui-icon">✓</span>
+                    <span><span class="ui-title">Rendez-vous confirmé</span><span class="ui-sub">Cardiologie · demain 11:30</span></span>
+                    <span class="ui-check">✓</span>
+                </div>
             </div>
         </div>
         <p class="auth-aside-foot">Exemple illustratif, données fictives.</p>
     </aside>
 
-    <main class="auth-main">
+    <main class="auth-main grid-diag">
         <div class="auth-top">Déjà inscrit ?<a href="{% url 'connexion' %}">Se connecter</a></div>
-        <div class="auth-panel">
+        <div class="auth-panel rise rise-1">
             <h1>Créer un compte</h1>
             <p class="auth-intro">Choisissez un identifiant et un mot de passe d'au moins 8 caractères. Vous accéderez ensuite directement au chatbot.</p>
 
@@ -73,7 +79,7 @@
                            autocomplete="new-password" minlength="8" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Créer mon compte</button>
+                <button type="submit" class="btn btn-navy btn-block">Créer mon compte</button>
             </form>
 
             <p class="auth-legal">Plateforme de démonstration : n'utilisez ni données réelles ni mot de passe personnel. Cet assistant ne remplace pas un avis médical.</p>

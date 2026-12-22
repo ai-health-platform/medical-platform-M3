@@ -4,81 +4,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f8f5ef">
-    <meta name="description" content="Santé Assistant : prendre un rendez-vous, poser une question de santé et être orienté selon ses symptômes, en quelques mots.">
-    <title>Santé Assistant — votre assistant de santé</title>
+    <meta name="theme-color" content="#002237">
+    <meta name="description" content="{{ plateforme_nom }} : prendre un rendez-vous, poser une question de santé et être orienté selon ses symptômes, en quelques mots.">
+    <title>{{ plateforme_nom }} — votre assistant de santé</title>
+    <link rel="preload" href="{% static 'webapp/fonts/newsreader-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
+    <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
 <body class="public">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
 <div class="announce">
-    <strong>Plateforme de démonstration</strong> — utilisez uniquement des données fictives. Cet assistant ne remplace pas un avis médical.
+    Plateforme de démonstration <span>— données fictives uniquement. Cet assistant ne remplace pas un avis médical.</span>
 </div>
 
 <header class="site-header">
-    <div class="container">
-        <a href="{% url 'home' %}" class="logo">
-            <span class="logo-mark" aria-hidden="true">✚</span>
-            Santé Assistant
-        </a>
+    <div class="container header-bar">
+        {% include "webapp/_marque.html" %}
         <nav class="site-nav" aria-label="Sections">
             <a href="#services">Services</a>
             <a href="#fonctionnement">Comment ça marche</a>
             <a href="#engagements">Engagements</a>
         </nav>
         <div class="header-actions">
-            <a href="{% url 'connexion' %}" class="text-link">Se connecter</a>
-            <a href="{% url 'inscription' %}" class="btn btn-primary btn-sm">Créer un compte</a>
+            <a href="{% url 'connexion' %}" class="link-plain">Se connecter</a>
+            <a href="{% url 'inscription' %}" class="btn btn-blue btn-sm">Créer un compte</a>
         </div>
     </div>
 </header>
 
 <main id="contenu">
 
-    <section class="hero">
-        <div class="container">
+    <section class="hero grid-diag">
+        <div class="container hero-grid">
             <div>
-                <span class="eyebrow">Assistant de santé intelligent</span>
-                <h1>Votre santé, <em>orientée</em> en quelques mots.</h1>
-                <p class="hero-lead">
-                    Décrivez votre besoin comme vous le diriez à un proche&nbsp;: l'assistant
-                    prend votre rendez-vous, répond à vos questions de santé ou vous guide
-                    selon vos symptômes.
+                <span class="eyebrow rise rise-1">Assistant de santé intelligent</span>
+                <h1 data-split>Votre santé, <em>orientée</em> en quelques mots.</h1>
+                <p class="hero-lead rise rise-1">
+                    Décrivez votre besoin comme vous le diriez à un proche&nbsp;: l'assistant prend
+                    votre rendez-vous, répond à vos questions de santé ou vous guide selon vos symptômes.
                 </p>
-                <div class="hero-actions">
-                    <a href="{% url 'inscription' %}" class="btn btn-primary">Commencer maintenant</a>
-                    <a href="{% url 'connexion' %}" class="text-link">J'ai déjà un compte →</a>
+                <div class="hero-actions rise rise-2">
+                    <a href="{% url 'inscription' %}" class="btn btn-navy btn-lg">Commencer maintenant</a>
+                    <a href="{% url 'connexion' %}" class="link-arrow">J'ai déjà un compte</a>
                 </div>
-                <ul class="trust-row">
-                    <li>Compte personnel protégé</li>
-                    <li>Historique sous votre contrôle</li>
-                    <li>Réponse en quelques secondes</li>
-                </ul>
+                <span class="explore-label rise rise-2">Ou découvrir</span>
+                <div class="explore rise rise-3">
+                    <a href="#services" class="explore-card tint-sun">
+                        <strong>Rendez-vous</strong>
+                        <span>Un créneau trouvé et confirmé à partir d'une simple phrase</span>
+                    </a>
+                    <a href="#services" class="explore-card tint-sky">
+                        <strong>Orientation</strong>
+                        <span>Quelques questions pour savoir s'il faut consulter</span>
+                    </a>
+                </div>
             </div>
 
             <div class="hero-visual" aria-hidden="true">
-                <span class="halo halo-1"></span>
-                <span class="halo halo-2"></span>
-                <span class="halo halo-3"></span>
+                <div class="visual-panel rise rise-1">
+                    <p class="panel-quote">« J'ai de la fièvre et je tousse depuis deux jours. »
+                        <small>Écrit librement, compris par l'assistant</small></p>
+                </div>
 
-                <div class="chat-mock">
-                    <div class="chat-mock-head">
-                        <span class="logo-mark">✚</span>
-                        Santé Assistant
-                        <span class="online">en ligne</span>
-                    </div>
-                    <div class="chat-mock-body">
-                        <div class="mock-bubble mock-user">J'ai de la fièvre et une toux depuis deux jours.</div>
-                        <div class="mock-bubble mock-bot">Je vais vous poser quelques questions. Avez-vous des difficultés à respirer&nbsp;?</div>
-                        <div class="mock-chips"><span>oui</span><span>non</span><span>je ne sais pas</span></div>
-                        <div class="mock-note">Ces informations ne remplacent pas un avis médical.</div>
+                <div class="ui-card card-visit rise rise-2">
+                    <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
+                    <div class="ui-body">
+                        <div class="ui-row">
+                            <span class="ui-icon">▤</span>
+                            <span><span class="ui-title">Orientation</span><span class="ui-sub">Quelques questions d'abord</span></span>
+                        </div>
+                        <span class="ui-chip">Fièvre et toux</span>
+                        <div class="ui-question">Avez-vous des difficultés à respirer&nbsp;?</div>
+                        <div class="ui-options"><span class="is-picked">Non</span><span>Oui</span></div>
                     </div>
                 </div>
 
-                <div class="float-card">
-                    <span class="float-icon">📅</span>
-                    <span><strong>Rendez-vous confirmé</strong>Cardiologie · demain 11:30</span>
+                <div class="ui-card ui-list card-plan rise rise-3">
+                    <div class="ui-row">
+                        <span class="ui-icon">✓</span>
+                        <span><span class="ui-title">Rendez-vous confirmé</span><span class="ui-sub">Cardiologie · demain 11:30</span></span>
+                        <span class="ui-check">✓</span>
+                    </div>
+                    <div class="ui-row">
+                        <span class="ui-icon">?</span>
+                        <span><span class="ui-title">Votre question de santé</span><span class="ui-sub">Réponse disponible</span></span>
+                        <span class="ui-go">›</span>
+                    </div>
+                    <div class="ui-row">
+                        <span class="ui-icon">↺</span>
+                        <span><span class="ui-title">Vos conversations</span><span class="ui-sub">Reprendre où vous en étiez</span></span>
+                        <span class="ui-go">›</span>
+                    </div>
                 </div>
 
                 <span class="visual-caption">Exemple illustratif, données fictives</span>
@@ -86,95 +103,189 @@
         </div>
     </section>
 
-    <section class="section section-white" id="services">
-        <div class="container">
-            <div class="section-head">
-                <span class="kicker">Services</span>
-                <h2>Un seul échange pour trois besoins</h2>
-                <p>L'assistant comprend votre demande et l'oriente vers le bon service, sans formulaire à remplir.</p>
-            </div>
-            <div class="cards">
-                <article class="card">
-                    <div class="card-icon" aria-hidden="true">📅</div>
-                    <h3>Prendre rendez-vous</h3>
-                    <p>Indiquez la spécialité et vos disponibilités&nbsp;: l'assistant cherche un créneau libre et vous le confirme.</p>
-                    <span class="example">« Un rendez-vous en cardiologie demain matin »</span>
-                </article>
-                <article class="card">
-                    <div class="card-icon" aria-hidden="true">♡</div>
-                    <h3>Orientation des symptômes</h3>
-                    <p>Quelques questions simples pour faire le point et savoir s'il faut consulter, ou agir sans attendre.</p>
-                    <span class="example">« J'ai de la fièvre et je tousse »</span>
-                </article>
-                <article class="card">
-                    <div class="card-icon" aria-hidden="true">ⓘ</div>
-                    <h3>Questions de santé</h3>
-                    <p>Des réponses claires aux questions générales, accompagnées d'un rappel lorsqu'un avis médical s'impose.</p>
-                    <span class="example">« Quels sont les symptômes de la grippe&nbsp;? »</span>
-                </article>
-            </div>
+    <div class="marquee" aria-label="Exemples de demandes">
+        <div class="marquee-track">
+            <ul>
+                <li>« Un rendez-vous en cardiologie demain matin »</li>
+                <li>« Quels sont les symptômes de la grippe ? »</li>
+                <li>« J'ai mal à la gorge depuis hier »</li>
+                <li>« Un créneau en dermatologie jeudi »</li>
+                <li>« Comment faire baisser la fièvre ? »</li>
+                <li>« Je tousse et je suis fatigué »</li>
+            </ul>
+            <ul aria-hidden="true">
+                <li>« Un rendez-vous en cardiologie demain matin »</li>
+                <li>« Quels sont les symptômes de la grippe ? »</li>
+                <li>« J'ai mal à la gorge depuis hier »</li>
+                <li>« Un créneau en dermatologie jeudi »</li>
+                <li>« Comment faire baisser la fièvre ? »</li>
+                <li>« Je tousse et je suis fatigué »</li>
+            </ul>
         </div>
-    </section>
+    </div>
 
-    <section class="section" id="fonctionnement">
-        <div class="container">
-            <div class="section-head">
-                <span class="kicker">Comment ça marche</span>
-                <h2>Prêt en moins d'une minute</h2>
-            </div>
-            <ol class="steps">
-                <li>
-                    <h3>Créez votre compte</h3>
-                    <p>Un identifiant et un mot de passe suffisent. Aucune donnée médicale n'est demandée.</p>
-                </li>
-                <li>
-                    <h3>Décrivez votre besoin</h3>
-                    <p>Écrivez librement&nbsp;: l'assistant comprend et vous pose des questions si nécessaire.</p>
-                </li>
-                <li>
-                    <h3>Retrouvez vos échanges</h3>
-                    <p>Vos conversations restent dans votre espace&nbsp;; vous pouvez les rouvrir ou les supprimer.</p>
-                </li>
-            </ol>
-        </div>
-    </section>
+    <div class="stage" data-stage data-header="dark">
 
-    <section class="section section-white" id="engagements">
-        <div class="container">
-            <div class="section-head">
-                <span class="kicker">Engagements</span>
-                <h2>Votre santé mérite de la prudence</h2>
-            </div>
-            <div class="pledges">
-                <div class="pledge">
-                    <h3>Accès personnel</h3>
-                    <p>Seul votre compte accède à vos conversations. Votre session expire automatiquement.</p>
+        <section class="stage-section" id="services">
+            <div class="container">
+                <div class="section-top">
+                    <div data-reveal>
+                        <span class="eyebrow">Services</span>
+                        <h2>Un seul échange pour trois besoins.</h2>
+                        <p>L'assistant comprend votre demande et l'oriente vers le bon service, sans formulaire à remplir.</p>
+                    </div>
+                    <a href="{% url 'inscription' %}" class="btn btn-blue" data-reveal style="--d: .15s">Créer un compte</a>
                 </div>
-                <div class="pledge">
+
+                <div class="service-grid">
+                    <article class="service-card tint-sky" data-reveal>
+                        <h3>Un rendez-vous, en une phrase.</h3>
+                        <p>Indiquez la spécialité et vos disponibilités&nbsp;: l'assistant cherche un créneau libre et vous le confirme.</p>
+                        <div class="ui-card" aria-hidden="true">
+                            <div class="ui-head"><span class="ui-dot"></span>Créneau proposé</div>
+                            <div class="ui-body">
+                                <div class="slot-line"><span>Spécialité</span><b>Cardiologie</b></div>
+                                <div class="slot-line"><span>Date</span><b>Demain</b></div>
+                                <div class="slot-line"><span>Heure</span><b>11:30</b></div>
+                                <span class="ui-button">Rendez-vous confirmé</span>
+                            </div>
+                        </div>
+                        <span class="service-example">« Un rendez-vous en cardiologie demain matin »</span>
+                    </article>
+
+                    <article class="service-card tint-sage" data-reveal style="--d: .12s">
+                        <h3>Vos symptômes, pas à pas.</h3>
+                        <p>Quelques questions simples pour faire le point et savoir s'il faut consulter, ou agir sans attendre.</p>
+                        <div class="ui-card" aria-hidden="true">
+                            <div class="ui-head"><span class="ui-dot"></span>Orientation</div>
+                            <div class="ui-body">
+                                <div class="ui-question">Depuis combien de temps avez-vous de la fièvre&nbsp;?</div>
+                                <div class="ui-options"><span>Moins d'un jour</span><span class="is-picked">1 à 3 jours</span></div>
+                                <span class="skeleton w-80"></span>
+                                <span class="skeleton w-60"></span>
+                            </div>
+                        </div>
+                        <span class="service-example">« J'ai de la fièvre et je tousse »</span>
+                    </article>
+
+                    <article class="service-card tint-sun" data-reveal style="--d: .24s">
+                        <h3>Vos questions, des réponses claires.</h3>
+                        <p>Des réponses aux questions générales de santé, avec un rappel lorsqu'un avis médical s'impose.</p>
+                        <div class="ui-card" aria-hidden="true">
+                            <div class="ui-head"><span class="ui-dot"></span>Question de santé</div>
+                            <div class="ui-body">
+                                <span class="ui-title">Symptômes fréquents de la grippe</span>
+                                <span class="ui-sub">Fièvre, courbatures, fatigue, toux…</span>
+                                <span class="skeleton w-80"></span>
+                                <span class="skeleton w-60"></span>
+                                <span class="pill-tag is-peach">Consultez si les symptômes persistent</span>
+                            </div>
+                        </div>
+                        <span class="service-example">« Quels sont les symptômes de la grippe&nbsp;? »</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="steps-pin" id="fonctionnement" data-steps>
+            <div class="steps-sticky">
+                <div class="container steps-layout">
+                    <div class="steps-copy" data-reveal>
+                        <span class="eyebrow">Comment ça marche</span>
+                        <h2>Vous écrivez, l'assistant s'occupe du reste.</h2>
+                        <p>Votre message est compris, orienté vers le bon service, puis vous recevez une réponse claire, avec une conversation conservée dans votre espace.</p>
+                        <a href="{% url 'inscription' %}" class="btn btn-blue">Essayer maintenant</a>
+                    </div>
+
+                    <div>
+                        <div class="tracker" aria-hidden="true">
+                            <span class="tracker-line"></span>
+                            <span class="tracker-node" data-step-node>Vous décrivez</span>
+                            <span class="tracker-node" data-step-node>L'assistant analyse</span>
+                            <span class="tracker-node" data-step-node>Vous recevez la réponse</span>
+                        </div>
+                        <ol class="step-cards">
+                            <li class="step-card" data-step-card>
+                                <div class="step-card-head">Votre message <span class="step-num">1</span></div>
+                                <div class="step-content">
+                                    <span class="field-label">Vous écrivez</span>
+                                    <span class="field-value">« J'ai de la fièvre et je tousse depuis deux jours. »</span>
+                                    <span class="field-label">Aucun formulaire</span>
+                                    <span class="field-value">Écrivez comme vous parlez, en français.</span>
+                                </div>
+                                <div class="step-ghost" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                            </li>
+                            <li class="step-card" data-step-card>
+                                <div class="step-card-head">Analyse <span class="step-num">2</span></div>
+                                <div class="step-content">
+                                    <span class="field-label">Besoin reconnu</span>
+                                    <span class="pill-tag">Orientation des symptômes</span>
+                                    <span class="field-label">Question complémentaire</span>
+                                    <span class="field-value">Avez-vous des difficultés à respirer&nbsp;?</span>
+                                    <span class="pill-tag is-green">Non</span>
+                                </div>
+                                <div class="step-ghost" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                            </li>
+                            <li class="step-card" data-step-card>
+                                <div class="step-card-head">Réponse <span class="step-num">3</span></div>
+                                <div class="step-content">
+                                    <span class="field-label">Pistes indicatives</span>
+                                    <span class="field-value">Infection virale courante</span>
+                                    <span class="field-label">Conseil</span>
+                                    <span class="field-value">Repos, hydratation, consulter si la fièvre persiste.</span>
+                                    <span class="pill-tag is-peach">Ne remplace pas un avis médical</span>
+                                </div>
+                                <div class="step-ghost" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="section-light" id="engagements">
+        <div class="container">
+            <div class="section-top">
+                <div data-reveal>
+                    <span class="eyebrow">Engagements</span>
+                    <h2>Votre santé mérite de la prudence.</h2>
+                </div>
+            </div>
+            <div class="pledge-grid">
+                <article class="pledge is-navy" data-reveal>
+                    <span class="pledge-kicker">Confidentialité</span>
+                    <h3>Accès personnel</h3>
+                    <p>Seul votre compte accède à vos conversations, et votre session expire automatiquement.</p>
+                </article>
+                <article class="pledge is-sage" data-reveal style="--d: .1s">
+                    <span class="pledge-kicker">Contrôle</span>
                     <h3>Vous décidez</h3>
                     <p>Supprimez une conversation quand vous le souhaitez, définitivement.</p>
-                </div>
-                <div class="pledge">
-                    <h3>Transparence</h3>
+                </article>
+                <article class="pledge" data-reveal style="--d: .2s">
+                    <span class="pledge-kicker">Transparence</span>
+                    <h3>Pistes, pas diagnostic</h3>
                     <p>Les hypothèses proposées sont indicatives et toujours accompagnées d'un avertissement.</p>
-                </div>
-                <div class="pledge pledge-alert">
-                    <h3>En cas d'urgence</h3>
+                </article>
+                <article class="pledge is-alert" data-reveal style="--d: .3s">
+                    <span class="pledge-kicker">En cas d'urgence</span>
+                    <h3>Appelez les secours</h3>
                     <p>N'utilisez pas l'assistant&nbsp;: contactez immédiatement les services d'urgence.</p>
-                </div>
+                </article>
             </div>
         </div>
     </section>
 
-    <section class="cta-band">
-        <span class="halo halo-1" aria-hidden="true"></span>
-        <span class="halo halo-2" aria-hidden="true"></span>
+    <section class="cta-wrap">
         <div class="container">
-            <h2>Posez votre première question.</h2>
-            <p>Créez votre compte en quelques secondes et commencez la conversation.</p>
-            <div class="hero-actions">
-                <a href="{% url 'inscription' %}" class="btn btn-light">Créer un compte</a>
-                <a href="{% url 'connexion' %}" class="text-link">Se connecter →</a>
+            <div class="cta-block" data-reveal data-header="dark">
+                <h2>Posez votre première question.</h2>
+                <p>Créez votre compte en quelques secondes et commencez la conversation.</p>
+                <div class="hero-actions">
+                    <a href="{% url 'inscription' %}" class="btn btn-blue btn-lg">Créer un compte</a>
+                    <a href="{% url 'connexion' %}" class="btn btn-ghost-light btn-lg">Se connecter</a>
+                </div>
             </div>
         </div>
     </section>
@@ -182,12 +293,9 @@
 </main>
 
 <footer class="site-footer">
-    <div class="container">
+    <div class="container footer-grid">
         <div>
-            <a href="{% url 'home' %}" class="logo">
-                <span class="logo-mark" aria-hidden="true">✚</span>
-                Santé Assistant
-            </a>
+            {% include "webapp/_marque.html" %}
             <p class="footer-note">Projet de démonstration. Les informations fournies ne constituent pas un diagnostic et ne remplacent pas l'avis d'un professionnel de santé.</p>
         </div>
         <div>
@@ -205,7 +313,7 @@
                 <li><a href="#engagements">Engagements</a></li>
             </ul>
         </div>
-        <div class="footer-bottom">© 2026 Santé Assistant — données fictives uniquement.</div>
+        <div class="footer-bottom">© 2026 {{ plateforme_nom }} — données fictives uniquement.</div>
     </div>
 </footer>
 </body>
