@@ -7,7 +7,7 @@
     root.classList.add("js");
 
     const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-    const wide = window.matchMedia("(min-width: 992px)");
+    const wide = window.matchMedia("(min-width: 992px) and (min-height: 640px)");
 
     // Titres [data-split] : chaque mot monte depuis sous sa ligne, avec un léger décalage.
     document.querySelectorAll("[data-split]").forEach((title) => {
