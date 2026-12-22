@@ -77,6 +77,133 @@ document.addEventListener("DOMContentLoaded", function () {
         bubble("Relisez et complétez la demande, puis cliquez sur Envoyer pour la transmettre.");
     }
 
+    // Formulaire de rendez-vous : les informations manquantes sont saisies champ par champ
+    // et envoyées telles quelles dans "parameters", sans extraction depuis le texte.
+    // Spécialités, médecins et créneaux : planning fictif de démonstration de M1.
+    const DOCTORS = {
+        "Cardiologie": ["Dr Demo 01"],
+        "Généraliste": ["Dr Demo 02", "Dr Demo 07", "Dr Demo 08"],
+        "IRM": ["Dr Demo 04", "Dr Demo 10"],
+        "Ophtalmologie": ["Dr Demo 06", "Dr Demo 12"],
+        "Pédiatrie": ["Dr Demo 05", "Dr Demo 11"],
+        "Scannerie": ["Dr Demo 03", "Dr Demo 09"]
+    };
+    const SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"];
+    const FIELD_LABELS = {patient_name: "Nom du patient", contact: "Téléphone ou courriel", specialty: "Spécialité",
+        doctor: "Médecin", preferred_date: "Date", preferred_time: "Heure"};
+
+    function choice(name, values, first) {
+        const select = document.createElement("select");
+        select.name = name;
+        const fill = list => {
+            select.replaceChildren && select.replaceChildren();
+            if (first) {
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = first;
+                select.append(option);
+            }
+            for (const value of list) {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.append(option);
+            }
+        };
+        fill(values);
+        select.refill = fill;
+        return select;
+    }
+
+    function appointmentForm(node, body, fields) {
+        const known = Object.assign({}, body.parameters || {});
+        const form = document.createElement("form");
+        form.className = "appointment-form";
+        const controls = {};
+        function field(key, control, wide) {
+            const label = document.createElement("label");
+            label.className = "appointment-field" + (wide ? " is-wide" : "");
+            const caption = document.createElement("span");
+            caption.textContent = FIELD_LABELS[key];
+            control.name = key;
+            label.append(caption, control);
+            form.append(label);
+            controls[key] = control;
+        }
+        const wanted = new Set(fields);
+        if (wanted.has("preferred_date")) wanted.add("preferred_time");
+        if (wanted.has("patient_name")) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.required = true;
+            input.maxLength = 150;
+            input.autocomplete = "off";
+            input.placeholder = "Ex. : Patient Fictif";
+            field("patient_name", input, true);
+        }
+        if (wanted.has("contact")) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.required = true;
+            input.maxLength = 254;
+            input.autocomplete = "off";
+            input.placeholder = "Ex. : patient@example.com ou 06 00 00 00 00";
+            input.pattern = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+|\\+?[0-9 .\\-]{8,20}";
+            input.title = "Un courriel ou un numéro de téléphone (fictifs).";
+            field("contact", input, true);
+        }
+        if (wanted.has("specialty")) {
+            const select = choice("specialty", Object.keys(DOCTORS), "Choisir une spécialité");
+            select.required = true;
+            field("specialty", select);
+        }
+        if (wanted.has("doctor")) {
+            const specialty = known.specialty || null;
+            const all = specialty && DOCTORS[specialty] ? DOCTORS[specialty] : [].concat(...Object.values(DOCTORS));
+            const select = choice("doctor", all, "Choisir un médecin");
+            select.required = true;
+            field("doctor", select);
+            if (controls.specialty) controls.specialty.onchange = () => select.refill(DOCTORS[controls.specialty.value] || all);
+        }
+        if (wanted.has("preferred_date")) {
+            const input = document.createElement("input");
+            input.type = "date";
+            input.required = true;
+            const today = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            input.min = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+            field("preferred_date", input);
+        }
+        if (wanted.has("preferred_time")) field("preferred_time", choice("preferred_time", SLOTS, "Peu importe"));
+
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.className = "appointment-submit";
+        submit.textContent = "Réserver ce rendez-vous";
+        form.append(submit);
+        form.onsubmit = event => {
+            event.preventDefault();
+            if (sendButton.disabled) return;
+            const parameters = Object.assign({}, known);
+            const summary = [];
+            for (const [key, control] of Object.entries(controls)) {
+                const value = String(control.value || "").trim();
+                if (!value) continue;
+                parameters[key] = value;
+                summary.push(FIELD_LABELS[key] + " : " + (key === "preferred_date"
+                    ? new Date(value + "T00:00").toLocaleDateString("fr-FR") : value));
+            }
+            Object.values(controls).forEach(control => control.disabled = true);
+            submit.disabled = true;
+            pending = null;
+            bubble(summary.join(" · "), "user");
+            send({message: body.message, parameters});
+        };
+        node.append(form);
+        pending = {message: body.message, edit: submit};
+        return form;
+    }
+
     // Conversation en cours (historique du compte), reprise depuis l'adresse /?c=<id>.
     let conversation = null;
     if (typeof location !== "undefined" && typeof URLSearchParams !== "undefined") {
@@ -119,19 +246,26 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             node.append(options);
         } else if (result.type === "appointment") {
-            if (d.appointment) bubble("Rendez-vous confirmé le " + new Date(d.appointment.start).toLocaleString("fr-FR") + " avec " + d.appointment.doctor);
+            if (d.appointment) {
+                const start = new Date(d.appointment.start);
+                const node = bubble("Rendez-vous confirmé");
+                node.className = "message-text is-confirmed";
+                const detail = document.createElement("span");
+                detail.className = "confirmed-detail";
+                detail.textContent = start.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}) +
+                    " à " + start.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) + " · " + d.appointment.doctor;
+                node.append(detail);
+            }
             else if (d.missing_fields) {
                 const labels = {patient_name:"nom du patient", contact:"téléphone ou courriel", preferred_date:"date", specialty:"spécialité", doctor:"médecin"};
-                const node = bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". ");
-                if (live) {
-                    const edit = document.createElement("button");
-                    edit.type = "button";
-                    edit.className = "diagnosis-option";
-                    edit.textContent = "Compléter ma demande";
-                    edit.onclick = () => review(messageInput.value.trim());
-                    pending = {message: body.message, edit};
-                    node.append(edit);
+                if (live && body.message) {
+                    appointmentForm(bubble("Pour réserver, complétez ces informations :"), body, d.missing_fields);
+                } else {
+                    bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". ");
                 }
+            }
+            else if (live && body.message) {
+                appointmentForm(bubble("Ce créneau est indisponible. Choisissez une autre date ou une autre heure :"), body, ["preferred_date"]);
             }
             else bubble("Ce créneau est indisponible.");
         } else {
