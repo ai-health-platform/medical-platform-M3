@@ -34,8 +34,24 @@ class AccesProtege(TestCase):
         self.assertEqual(r.status_code, 401)
         self.assertRegex(r.json()["request_id"], r"^req-[0-9a-f]{8}$")
 
-    def test_page_anonyme_redirigee_vers_connexion(self):
+    def test_accueil_public_pour_les_visiteurs(self):
         r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertTemplateUsed(r, "webapp/accueil.html")
+        self.assertContains(r, 'href="/inscription"')
+        self.assertContains(r, 'href="/connexion"')
+        self.assertNotContains(r, 'id="conversation-list"')
+        self.assertNotContains(r, "csrfmiddlewaretoken")
+
+    def test_nom_de_plateforme_configurable(self):
+        with self.settings(PLATFORM_NAME="Nom Fictif"):
+            for url in ("/", "/connexion", "/inscription"):
+                r = self.client.get(url)
+                self.assertContains(r, "Nom Fictif")
+                self.assertContains(r, "webapp/marque/logo.svg")
+
+    def test_envoi_anonyme_sur_accueil_redirige_vers_connexion(self):
+        r = self.client.post("/", {"message": "x"})
         self.assertRedirects(r, "/connexion?next=/", fetch_redirect_response=False)
 
     def test_sante_reste_publique(self):
@@ -57,7 +73,9 @@ class Inscription(TestCase):
         user = get_user_model().objects.get(username="patient.fictif")
         self.assertNotEqual(user.password, PASSWORD)
         self.assertTrue(user.check_password(PASSWORD))
-        self.assertEqual(self.client.get("/").status_code, 200)
+        page = self.client.get("/")
+        self.assertTemplateUsed(page, "webapp/home.html")
+        self.assertContains(page, 'id="conversation-list"')
 
     def test_mot_de_passe_faible_refuse(self):
         for mdp in ("court1", "12345678", "password"):
@@ -84,6 +102,17 @@ class Inscription(TestCase):
     def test_utilisateur_connecte_renvoye_vers_accueil(self):
         self.client.force_login(get_user_model().objects.create_user("deja"))
         self.assertRedirects(self.client.get("/inscription"), "/", fetch_redirect_response=False)
+
+
+    def test_accueil_reste_accessible_une_fois_connecte(self):
+        self.assertEqual(self.client.get("/accueil").status_code, 200)
+        self.client.force_login(get_user_model().objects.create_user("visite.fictive"))
+        r = self.client.get("/accueil")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "data-curtain")
+        self.assertContains(r, "Ouvrir le chatbot")
+        self.assertNotContains(r, 'href="/inscription"')
+        self.assertContains(self.client.get("/"), 'href="/accueil"')
 
 
 class ConnexionDeconnexion(TestCase):

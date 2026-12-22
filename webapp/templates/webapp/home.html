@@ -4,35 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7faf9">
+    <meta name="theme-color" content="#002237">
 
-    <title>Santé Assistant</title>
+    <title>{{ plateforme_nom }}</title>
 
     <link rel="stylesheet" href="{% static 'webapp/style.css' %}">
+    <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
 
-<body>
+<body class="chat-page">
 <div class="app-layout">
 
     <!-- Barre latérale -->
     <aside class="sidebar">
 
-        <a href="{% url 'home' %}?new=1" class="brand">
-            <span class="brand-icon">
-                <span class="icon">✚</span>
-            </span>
-            <span>Santé Assistant</span>
-        </a>
+        {% include "webapp/_marque.html" with clair=True vers_accueil=True %}
 
         <a href="{% url 'home' %}?new=1" class="new-chat">
-            <span>＋</span>
+            <span aria-hidden="true">＋</span>
             Nouvelle conversation
         </a>
 
+        <span class="sidebar-label">Vos conversations</span>
         <nav id="conversation-list" class="conversation-list" aria-label="Mes conversations" hidden></nav>
 
         <div class="sidebar-info">
-            <span class="info-icon">ⓘ</span>
+            <span class="info-icon" aria-hidden="true">ⓘ</span>
             <div>
                 <strong>Votre santé, notre priorité</strong>
                 <p>Posez vos questions en langage naturel.</p>
@@ -40,6 +37,7 @@
         </div>
 
         <div class="sidebar-user">
+            <span class="user-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
             <span class="user-label">Connecté : <strong>{{ user.get_username }}</strong></span>
             <form method="POST" action="{% url 'deconnexion' %}">
                 {% csrf_token %}
@@ -60,16 +58,16 @@
         <header class="topbar">
 
             <div class="mobile-brand">
-                <span class="brand-icon">✚</span>
-                <strong>Santé Assistant</strong>
+                {% include "webapp/_marque.html" with vers_accueil=True %}
             </div>
 
             <span class="topbar-label">
+                <span class="topbar-pulse" aria-hidden="true"></span>
                 Assistant de santé intelligent
             </span>
 
             <span class="privacy-label">
-                ● Interface de démonstration
+                Interface de démonstration · données fictives
             </span>
 
         </header>
@@ -80,9 +78,11 @@
             {% if not user_message and not error_message and not response_message %}
             <div class="welcome">
 
-                <h1>Comment pouvons-nous vous aider ?</h1>
+                <span class="welcome-eyebrow rise rise-1">Bonjour {{ user.get_username }}</span>
 
-                <p>
+                <h1 data-split>Comment pouvons-nous vous <em>aider</em>&nbsp;?</h1>
+
+                <p class="rise rise-1">
                     Décrivez votre besoin en quelques mots.
                     Je vous aiderai à orienter votre demande.
                 </p>
@@ -91,7 +91,7 @@
 
                     <button
                         type="button"
-                        class="suggestion"
+                        class="suggestion tint-sun rise rise-2"
                         data-message="Je souhaite prendre un rendez-vous médical."
                     >
                         <span class="suggestion-icon">📅</span>
@@ -103,7 +103,8 @@
 
                     <button
                         type="button"
-                        class="suggestion"
+                        class="suggestion tint-sage rise rise-2"
+                        style="animation-delay: .86s"
                         data-message="J'ai une question concernant des symptômes."
                     >
                         <span class="suggestion-icon">♡</span>
@@ -115,7 +116,7 @@
 
                     <button
                         type="button"
-                        class="suggestion"
+                        class="suggestion tint-sky rise rise-3"
                         data-message="Quels sont les symptômes de la grippe ?"
                     >
                         <span class="suggestion-icon">ⓘ</span>
@@ -149,7 +150,7 @@
                 {% if response_message %}
                 <div class="message assistant-message">
 
-                    <div class="avatar">✚</div>
+                    <div class="avatar"><img src="{% static 'webapp/marque/logo.svg' %}" alt="" width="34" height="34"></div>
 
                     <div class="message-body">
 
@@ -282,7 +283,7 @@
                 <!-- Erreurs de validation ou de classification -->
                 {% if error_message %}
                     <div class="message assistant-message">
-                        <div class="avatar">✚</div>
+                        <div class="avatar"><img src="{% static 'webapp/marque/logo.svg' %}" alt="" width="34" height="34"></div>
 
                         <div class="message-body">
                             <div class="message-text error-message" role="alert">
@@ -330,9 +331,7 @@
                     rows="1"
                     maxlength="2000"
                     placeholder="Posez votre question ici..."
-                    required>   
-                    {{ user_message }}
-                </textarea>
+                    required>{{ user_message }}</textarea>
 
                 <button
                     type="submit"
