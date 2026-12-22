@@ -39,6 +39,12 @@ def home(request):
     return chat(request)
 
 
+@require_http_methods(["GET"])
+def accueil(request):
+    """Page d'accueil publique, visible aussi une fois connecté."""
+    return render(request, "webapp/accueil.html")
+
+
 def chat(request):
 
     # Réinitialiser le cycle de clarification

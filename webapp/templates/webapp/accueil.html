@@ -27,8 +27,12 @@
             <a href="#engagements">Engagements</a>
         </nav>
         <div class="header-actions">
+            {% if user.is_authenticated %}
+            <a href="{% url 'home' %}" class="btn btn-blue btn-sm">Ouvrir le chatbot</a>
+            {% else %}
             <a href="{% url 'connexion' %}" class="link-plain">Se connecter</a>
             <a href="{% url 'inscription' %}" class="btn btn-blue btn-sm">Créer un compte</a>
+            {% endif %}
         </div>
     </div>
 </header>
@@ -48,8 +52,12 @@
                             votre rendez-vous, répond à vos questions de santé ou vous guide selon vos symptômes.
                         </p>
                         <div class="hero-actions rise rise-2">
+                            {% if user.is_authenticated %}
+                            <a href="{% url 'home' %}" class="btn btn-navy btn-lg">Ouvrir le chatbot</a>
+                            {% else %}
                             <a href="{% url 'inscription' %}" class="btn btn-navy btn-lg">Commencer maintenant</a>
                             <a href="{% url 'connexion' %}" class="link-arrow">J'ai déjà un compte</a>
+                            {% endif %}
                         </div>
                         <span class="explore-label rise rise-2">Ou découvrir</span>
                         <div class="explore rise rise-3">
@@ -157,7 +165,7 @@
                             <h2>Un seul échange pour trois besoins.</h2>
                             <p>L'assistant comprend votre demande et l'oriente vers le bon service, sans formulaire à remplir.</p>
                         </div>
-                        <a href="{% url 'inscription' %}" class="btn btn-blue chapter-cta">Créer un compte</a>
+                        {% if user.is_authenticated %}<a href="{% url 'home' %}" class="btn btn-blue chapter-cta">Ouvrir le chatbot</a>{% else %}<a href="{% url 'inscription' %}" class="btn btn-blue chapter-cta">Créer un compte</a>{% endif %}
                     </div>
 
                     <div class="service-grid">
@@ -216,7 +224,7 @@
                         <span class="eyebrow">Comment ça marche</span>
                         <h2>Vous écrivez, l'assistant s'occupe du reste.</h2>
                         <p>Votre message est compris, orienté vers le bon service, puis vous recevez une réponse claire, conservée dans votre espace.</p>
-                        <a href="{% url 'inscription' %}" class="btn btn-blue">Essayer maintenant</a>
+                        {% if user.is_authenticated %}<a href="{% url 'home' %}" class="btn btn-blue">Ouvrir le chatbot</a>{% else %}<a href="{% url 'inscription' %}" class="btn btn-blue">Essayer maintenant</a>{% endif %}
                     </div>
 
                     <div data-steps>
@@ -272,7 +280,7 @@
                             <h2>Une conversation, et tout est relié.</h2>
                             <p>Votre compte garde vos échanges&nbsp;; l'assistant oriente chaque demande vers le bon service.</p>
                         </div>
-                        <a href="{% url 'inscription' %}" class="btn btn-blue chapter-cta">Ouvrir mon espace</a>
+                        {% if user.is_authenticated %}<a href="{% url 'home' %}" class="btn btn-blue chapter-cta">Ouvrir le chatbot</a>{% else %}<a href="{% url 'inscription' %}" class="btn btn-blue chapter-cta">Ouvrir mon espace</a>{% endif %}
                     </div>
 
                     <div class="hub" aria-hidden="true">
@@ -382,8 +390,12 @@
                 <h2>Posez votre première <em>question</em>.</h2>
                 <p>Créez votre compte en quelques secondes et commencez la conversation.</p>
                 <div class="hero-actions">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'home' %}" class="btn btn-blue btn-lg">Ouvrir le chatbot</a>
+                    {% else %}
                     <a href="{% url 'inscription' %}" class="btn btn-blue btn-lg">Créer un compte</a>
                     <a href="{% url 'connexion' %}" class="btn btn-ghost-light btn-lg">Se connecter</a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -400,8 +412,12 @@
         <div>
             <h4>Accès</h4>
             <ul>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'home' %}">Ouvrir le chatbot</a></li>
+                {% else %}
                 <li><a href="{% url 'inscription' %}">Créer un compte</a></li>
                 <li><a href="{% url 'connexion' %}">Se connecter</a></li>
+                {% endif %}
             </ul>
         </div>
         <div>
