@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
     <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
-<body class="public">
+<body class="public page-accueil">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
 <div class="announce">
@@ -35,169 +35,191 @@
 
 <main id="contenu">
 
-    <section class="hero grid-diag">
-        <div class="container hero-grid">
-            <div>
-                <span class="eyebrow rise rise-1">Assistant de santé intelligent</span>
-                <h1 data-split>Votre santé, <em>orientée</em> en quelques mots.</h1>
-                <p class="hero-lead rise rise-1">
-                    Décrivez votre besoin comme vous le diriez à un proche&nbsp;: l'assistant prend
-                    votre rendez-vous, répond à vos questions de santé ou vous guide selon vos symptômes.
-                </p>
-                <div class="hero-actions rise rise-2">
-                    <a href="{% url 'inscription' %}" class="btn btn-navy btn-lg">Commencer maintenant</a>
-                    <a href="{% url 'connexion' %}" class="link-arrow">J'ai déjà un compte</a>
-                </div>
-                <span class="explore-label rise rise-2">Ou découvrir</span>
-                <div class="explore rise rise-3">
-                    <a href="#services" class="explore-card tint-sun">
-                        <strong>Rendez-vous</strong>
-                        <span>Un créneau trouvé et confirmé à partir d'une simple phrase</span>
-                    </a>
-                    <a href="#services" class="explore-card tint-sky">
-                        <strong>Orientation</strong>
-                        <span>Quelques questions pour savoir s'il faut consulter</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="hero-visual" aria-hidden="true">
-                <div class="visual-panel rise rise-1">
-                    <p class="panel-quote">« J'ai de la fièvre et je tousse depuis deux jours. »
-                        <small>Écrit librement, compris par l'assistant</small></p>
-                </div>
-
-                <div class="ui-card card-visit rise rise-2">
-                    <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
-                    <div class="ui-body">
-                        <div class="ui-row">
-                            <span class="ui-icon">▤</span>
-                            <span><span class="ui-title">Orientation</span><span class="ui-sub">Quelques questions d'abord</span></span>
+    <!-- Bandeau épinglé : le rideau marine monte par-dessus au défilement -->
+    <div class="hero-pin" data-hero-pin>
+        <div class="hero-sticky">
+            <section class="hero grid-diag" data-hero>
+                <div class="container hero-grid">
+                    <div class="hero-copy">
+                        <span class="eyebrow rise rise-1">Assistant de santé intelligent</span>
+                        <h1 data-split>Votre santé, <em>orientée</em> en quelques mots.</h1>
+                        <p class="hero-lead rise rise-1">
+                            Décrivez votre besoin comme vous le diriez à un proche&nbsp;: l'assistant prend
+                            votre rendez-vous, répond à vos questions de santé ou vous guide selon vos symptômes.
+                        </p>
+                        <div class="hero-actions rise rise-2">
+                            <a href="{% url 'inscription' %}" class="btn btn-navy btn-lg">Commencer maintenant</a>
+                            <a href="{% url 'connexion' %}" class="link-arrow">J'ai déjà un compte</a>
                         </div>
-                        <span class="ui-chip">Fièvre et toux</span>
-                        <div class="ui-question">Avez-vous des difficultés à respirer&nbsp;?</div>
-                        <div class="ui-options"><span class="is-picked">Non</span><span>Oui</span></div>
+                        <span class="explore-label rise rise-2">Ou découvrir</span>
+                        <div class="explore rise rise-3">
+                            <a href="#services" class="explore-card tint-sun">
+                                <strong>Rendez-vous</strong>
+                                <span>Un créneau trouvé et confirmé à partir d'une simple phrase</span>
+                            </a>
+                            <a href="#fonctionnement" class="explore-card tint-sky">
+                                <strong>Orientation</strong>
+                                <span>Quelques questions pour savoir s'il faut consulter</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual" aria-hidden="true">
+                        <div class="visual-panel">
+                            <span class="pulse-ring"></span>
+                            <span class="pulse-ring is-late"></span>
+                            <p class="panel-quote">« J'ai de la fièvre et je tousse depuis deux jours. »
+                                <small>Écrit librement, compris par l'assistant</small></p>
+                            <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none">
+                                <path d="M0 70 H150 L170 70 L185 40 L200 96 L218 18 L236 84 L250 70 H330 L345 62 L360 70 H600"/>
+                            </svg>
+                        </div>
+
+                        <div class="ui-card card-visit rise rise-3" data-loop>
+                            <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
+                            <div class="ui-body">
+                                <div class="ui-row">
+                                    <span class="ui-icon">▤</span>
+                                    <span><span class="ui-title">Orientation</span><span class="ui-sub">Quelques questions d'abord</span></span>
+                                </div>
+                                <div class="loop-swap">
+                                    <span class="ui-chip" data-loop-chip>Fièvre et toux</span>
+                                    <div class="ui-question" data-loop-question>Avez-vous des difficultés à respirer&nbsp;?</div>
+                                </div>
+                                <div class="ui-options">
+                                    <span data-loop-option class="is-picked"><i></i><b>Non</b></span>
+                                    <span data-loop-option><i></i><b>Oui</b></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ui-card ui-list card-plan rise rise-2">
+                            <div class="ui-row">
+                                <span class="ui-icon">✓</span>
+                                <span><span class="ui-title">Rendez-vous confirmé</span><span class="ui-sub">Cardiologie · demain 11:30</span></span>
+                                <span class="ui-check">✓</span>
+                            </div>
+                            <div class="ui-row">
+                                <span class="ui-icon">?</span>
+                                <span><span class="ui-title">Votre question de santé</span><span class="ui-sub">Réponse disponible</span></span>
+                                <span class="ui-go">›</span>
+                            </div>
+                            <div class="ui-row">
+                                <span class="ui-icon">↺</span>
+                                <span><span class="ui-title">Vos conversations</span><span class="ui-sub">Reprendre où vous en étiez</span></span>
+                                <span class="ui-go">›</span>
+                            </div>
+                        </div>
+
+                        <span class="visual-caption">Exemple illustratif, données fictives</span>
                     </div>
                 </div>
 
-                <div class="ui-card ui-list card-plan rise rise-3">
-                    <div class="ui-row">
-                        <span class="ui-icon">✓</span>
-                        <span><span class="ui-title">Rendez-vous confirmé</span><span class="ui-sub">Cardiologie · demain 11:30</span></span>
-                        <span class="ui-check">✓</span>
-                    </div>
-                    <div class="ui-row">
-                        <span class="ui-icon">?</span>
-                        <span><span class="ui-title">Votre question de santé</span><span class="ui-sub">Réponse disponible</span></span>
-                        <span class="ui-go">›</span>
-                    </div>
-                    <div class="ui-row">
-                        <span class="ui-icon">↺</span>
-                        <span><span class="ui-title">Vos conversations</span><span class="ui-sub">Reprendre où vous en étiez</span></span>
-                        <span class="ui-go">›</span>
+                <div class="marquee" aria-label="Exemples de demandes">
+                    <div class="marquee-track">
+                        <ul>
+                            <li>« Un rendez-vous en cardiologie demain matin »</li>
+                            <li>« Quels sont les symptômes de la grippe ? »</li>
+                            <li>« J'ai mal à la gorge depuis hier »</li>
+                            <li>« Un créneau en dermatologie jeudi »</li>
+                            <li>« Comment faire baisser la fièvre ? »</li>
+                            <li>« Je tousse et je suis fatigué »</li>
+                        </ul>
+                        <ul aria-hidden="true">
+                            <li>« Un rendez-vous en cardiologie demain matin »</li>
+                            <li>« Quels sont les symptômes de la grippe ? »</li>
+                            <li>« J'ai mal à la gorge depuis hier »</li>
+                            <li>« Un créneau en dermatologie jeudi »</li>
+                            <li>« Comment faire baisser la fièvre ? »</li>
+                            <li>« Je tousse et je suis fatigué »</li>
+                        </ul>
                     </div>
                 </div>
+            </section>
 
-                <span class="visual-caption">Exemple illustratif, données fictives</span>
+            <div class="curtain" data-curtain data-header="dark" aria-hidden="true">
+                <span class="curtain-grid"></span>
             </div>
-        </div>
-    </section>
-
-    <div class="marquee" aria-label="Exemples de demandes">
-        <div class="marquee-track">
-            <ul>
-                <li>« Un rendez-vous en cardiologie demain matin »</li>
-                <li>« Quels sont les symptômes de la grippe ? »</li>
-                <li>« J'ai mal à la gorge depuis hier »</li>
-                <li>« Un créneau en dermatologie jeudi »</li>
-                <li>« Comment faire baisser la fièvre ? »</li>
-                <li>« Je tousse et je suis fatigué »</li>
-            </ul>
-            <ul aria-hidden="true">
-                <li>« Un rendez-vous en cardiologie demain matin »</li>
-                <li>« Quels sont les symptômes de la grippe ? »</li>
-                <li>« J'ai mal à la gorge depuis hier »</li>
-                <li>« Un créneau en dermatologie jeudi »</li>
-                <li>« Comment faire baisser la fièvre ? »</li>
-                <li>« Je tousse et je suis fatigué »</li>
-            </ul>
         </div>
     </div>
 
-    <div class="stage" data-stage data-header="dark">
+    <!-- Scène marine épinglée : trois chapitres qui se relaient au défilement -->
+    <div class="chapters" data-chapters data-header="dark">
+        <div class="chapters-sticky">
+            <span class="chapters-grid" aria-hidden="true"></span>
+            <span class="chapters-glow" aria-hidden="true"></span>
 
-        <section class="stage-section" id="services">
-            <div class="container">
-                <div class="section-top">
-                    <div data-reveal>
-                        <span class="eyebrow">Services</span>
-                        <h2>Un seul échange pour trois besoins.</h2>
-                        <p>L'assistant comprend votre demande et l'oriente vers le bon service, sans formulaire à remplir.</p>
+            <section class="chapter" id="services" data-chapter>
+                <div class="container">
+                    <div class="section-top">
+                        <div class="chapter-head">
+                            <span class="eyebrow">Services</span>
+                            <h2>Un seul échange pour trois besoins.</h2>
+                            <p>L'assistant comprend votre demande et l'oriente vers le bon service, sans formulaire à remplir.</p>
+                        </div>
+                        <a href="{% url 'inscription' %}" class="btn btn-blue chapter-cta">Créer un compte</a>
                     </div>
-                    <a href="{% url 'inscription' %}" class="btn btn-blue" data-reveal style="--d: .15s">Créer un compte</a>
+
+                    <div class="service-grid">
+                        <article class="service-card tint-sky" style="--k: 0">
+                            <h3>Un rendez-vous, en une phrase.</h3>
+                            <p>Indiquez la spécialité et vos disponibilités&nbsp;: l'assistant cherche un créneau libre et vous le confirme.</p>
+                            <div class="ui-card" aria-hidden="true">
+                                <div class="ui-head"><span class="ui-dot"></span>Créneau proposé</div>
+                                <div class="ui-body">
+                                    <div class="slot-line"><span>Spécialité</span><b>Cardiologie</b></div>
+                                    <div class="slot-line"><span>Date</span><b>Demain</b></div>
+                                    <div class="slot-line"><span>Heure</span><b>11:30</b></div>
+                                    <span class="ui-button">Rendez-vous confirmé</span>
+                                </div>
+                            </div>
+                            <span class="service-example">« Un rendez-vous en cardiologie demain matin »</span>
+                        </article>
+
+                        <article class="service-card tint-sage" style="--k: 1">
+                            <h3>Vos symptômes, pas à pas.</h3>
+                            <p>Quelques questions simples pour faire le point et savoir s'il faut consulter, ou agir sans attendre.</p>
+                            <div class="ui-card" aria-hidden="true">
+                                <div class="ui-head"><span class="ui-dot"></span>Orientation</div>
+                                <div class="ui-body">
+                                    <div class="ui-question">Depuis combien de temps avez-vous de la fièvre&nbsp;?</div>
+                                    <div class="ui-options"><span><i></i><b>Moins d'un jour</b></span><span class="is-picked"><i></i><b>1 à 3 jours</b></span></div>
+                                    <span class="skeleton w-80"></span>
+                                    <span class="skeleton w-60"></span>
+                                </div>
+                            </div>
+                            <span class="service-example">« J'ai de la fièvre et je tousse »</span>
+                        </article>
+
+                        <article class="service-card tint-sun" style="--k: 2">
+                            <h3>Vos questions, des réponses claires.</h3>
+                            <p>Des réponses aux questions générales de santé, avec un rappel lorsqu'un avis médical s'impose.</p>
+                            <div class="ui-card" aria-hidden="true">
+                                <div class="ui-head"><span class="ui-dot"></span>Question de santé</div>
+                                <div class="ui-body">
+                                    <span class="ui-title">Symptômes fréquents de la grippe</span>
+                                    <span class="ui-sub">Fièvre, courbatures, fatigue, toux…</span>
+                                    <span class="skeleton w-80"></span>
+                                    <span class="skeleton w-60"></span>
+                                    <span class="pill-tag is-peach">Consultez si les symptômes persistent</span>
+                                </div>
+                            </div>
+                            <span class="service-example">« Quels sont les symptômes de la grippe&nbsp;? »</span>
+                        </article>
+                    </div>
                 </div>
+            </section>
 
-                <div class="service-grid">
-                    <article class="service-card tint-sky" data-reveal>
-                        <h3>Un rendez-vous, en une phrase.</h3>
-                        <p>Indiquez la spécialité et vos disponibilités&nbsp;: l'assistant cherche un créneau libre et vous le confirme.</p>
-                        <div class="ui-card" aria-hidden="true">
-                            <div class="ui-head"><span class="ui-dot"></span>Créneau proposé</div>
-                            <div class="ui-body">
-                                <div class="slot-line"><span>Spécialité</span><b>Cardiologie</b></div>
-                                <div class="slot-line"><span>Date</span><b>Demain</b></div>
-                                <div class="slot-line"><span>Heure</span><b>11:30</b></div>
-                                <span class="ui-button">Rendez-vous confirmé</span>
-                            </div>
-                        </div>
-                        <span class="service-example">« Un rendez-vous en cardiologie demain matin »</span>
-                    </article>
-
-                    <article class="service-card tint-sage" data-reveal style="--d: .12s">
-                        <h3>Vos symptômes, pas à pas.</h3>
-                        <p>Quelques questions simples pour faire le point et savoir s'il faut consulter, ou agir sans attendre.</p>
-                        <div class="ui-card" aria-hidden="true">
-                            <div class="ui-head"><span class="ui-dot"></span>Orientation</div>
-                            <div class="ui-body">
-                                <div class="ui-question">Depuis combien de temps avez-vous de la fièvre&nbsp;?</div>
-                                <div class="ui-options"><span>Moins d'un jour</span><span class="is-picked">1 à 3 jours</span></div>
-                                <span class="skeleton w-80"></span>
-                                <span class="skeleton w-60"></span>
-                            </div>
-                        </div>
-                        <span class="service-example">« J'ai de la fièvre et je tousse »</span>
-                    </article>
-
-                    <article class="service-card tint-sun" data-reveal style="--d: .24s">
-                        <h3>Vos questions, des réponses claires.</h3>
-                        <p>Des réponses aux questions générales de santé, avec un rappel lorsqu'un avis médical s'impose.</p>
-                        <div class="ui-card" aria-hidden="true">
-                            <div class="ui-head"><span class="ui-dot"></span>Question de santé</div>
-                            <div class="ui-body">
-                                <span class="ui-title">Symptômes fréquents de la grippe</span>
-                                <span class="ui-sub">Fièvre, courbatures, fatigue, toux…</span>
-                                <span class="skeleton w-80"></span>
-                                <span class="skeleton w-60"></span>
-                                <span class="pill-tag is-peach">Consultez si les symptômes persistent</span>
-                            </div>
-                        </div>
-                        <span class="service-example">« Quels sont les symptômes de la grippe&nbsp;? »</span>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="steps-pin" id="fonctionnement" data-steps>
-            <div class="steps-sticky">
+            <section class="chapter" id="fonctionnement" data-chapter>
                 <div class="container steps-layout">
-                    <div class="steps-copy" data-reveal>
+                    <div class="chapter-head steps-copy">
                         <span class="eyebrow">Comment ça marche</span>
                         <h2>Vous écrivez, l'assistant s'occupe du reste.</h2>
-                        <p>Votre message est compris, orienté vers le bon service, puis vous recevez une réponse claire, avec une conversation conservée dans votre espace.</p>
+                        <p>Votre message est compris, orienté vers le bon service, puis vous recevez une réponse claire, conservée dans votre espace.</p>
                         <a href="{% url 'inscription' %}" class="btn btn-blue">Essayer maintenant</a>
                     </div>
 
-                    <div>
+                    <div data-steps>
                         <div class="tracker" aria-hidden="true">
                             <span class="tracker-line"></span>
                             <span class="tracker-node" data-step-node>Vous décrivez</span>
@@ -240,8 +262,75 @@
                         </ol>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+
+            <section class="chapter" id="espace" data-chapter>
+                <div class="container">
+                    <div class="section-top">
+                        <div class="chapter-head">
+                            <span class="eyebrow">Votre espace</span>
+                            <h2>Une conversation, et tout est relié.</h2>
+                            <p>Votre compte garde vos échanges&nbsp;; l'assistant oriente chaque demande vers le bon service.</p>
+                        </div>
+                        <a href="{% url 'inscription' %}" class="btn btn-blue chapter-cta">Ouvrir mon espace</a>
+                    </div>
+
+                    <div class="hub" aria-hidden="true">
+                        <div class="hub-col">
+                            <div class="hub-panel" style="--k: 0">
+                                <span class="hub-title">Votre compte</span>
+                                <div class="hub-chips"><span class="is-on">Identifiant</span><span>Session protégée</span></div>
+                            </div>
+                            <div class="hub-panel" style="--k: 1">
+                                <span class="hub-title">Vos conversations</span>
+                                <div class="hub-lines"><i></i><i class="w-70"></i><i class="w-50"></i></div>
+                            </div>
+                        </div>
+
+                        <div class="hub-center">
+                            <span class="hub-halo"></span>
+                            <span class="hub-link is-left is-top"><b></b></span>
+                            <span class="hub-link is-left is-bottom"><b></b></span>
+                            <span class="hub-link is-right is-top"><b></b></span>
+                            <span class="hub-link is-right is-mid"><b></b></span>
+                            <span class="hub-link is-right is-bottom"><b></b></span>
+                            <div class="phone">
+                                <span class="phone-notch"></span>
+                                <div class="phone-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
+                                <div class="phone-body">
+                                    <span class="phone-msg is-user" data-phone-msg>Je voudrais un rendez-vous en cardiologie.</span>
+                                    <span class="phone-msg" data-phone-msg>Pour quel jour&nbsp;?</span>
+                                    <span class="phone-msg is-user" data-phone-msg>Demain matin.</span>
+                                    <span class="phone-msg is-card" data-phone-msg><b>Rendez-vous confirmé</b>Cardiologie · demain 11:30</span>
+                                </div>
+                                <span class="phone-input">Posez votre question…</span>
+                            </div>
+                        </div>
+
+                        <div class="hub-col">
+                            <div class="hub-panel" style="--k: 2">
+                                <span class="hub-title">Rendez-vous</span>
+                                <div class="hub-chips"><span class="is-on">Créneau</span><span>Confirmation</span></div>
+                            </div>
+                            <div class="hub-panel" style="--k: 3">
+                                <span class="hub-title">Questions de santé</span>
+                                <div class="hub-lines"><i></i><i class="w-70"></i></div>
+                            </div>
+                            <div class="hub-panel" style="--k: 4">
+                                <span class="hub-title">Orientation</span>
+                                <div class="hub-chips"><span>Questions</span><span class="is-on">Pistes indicatives</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="chapter-nav" aria-label="Chapitres">
+                <a href="#services" data-chapter-link><span>01</span>Services</a>
+                <a href="#fonctionnement" data-chapter-link><span>02</span>Comment ça marche</a>
+                <a href="#espace" data-chapter-link><span>03</span>Votre espace</a>
+            </nav>
+        </div>
     </div>
 
     <section class="section-light" id="engagements">
@@ -251,27 +340,32 @@
                     <span class="eyebrow">Engagements</span>
                     <h2>Votre santé mérite de la prudence.</h2>
                 </div>
+                <p class="section-aside" data-reveal style="--d: .15s">Survolez ou parcourez les engagements qui encadrent chaque réponse de l'assistant.</p>
             </div>
-            <div class="pledge-grid">
-                <article class="pledge is-navy" data-reveal>
+            <div class="gallery" data-gallery data-reveal>
+                <article class="gallery-item is-navy is-active" tabindex="0" data-gallery-item>
                     <span class="pledge-kicker">Confidentialité</span>
                     <h3>Accès personnel</h3>
                     <p>Seul votre compte accède à vos conversations, et votre session expire automatiquement.</p>
+                    <span class="gallery-index">01</span>
                 </article>
-                <article class="pledge is-sage" data-reveal style="--d: .1s">
+                <article class="gallery-item is-sage" tabindex="0" data-gallery-item>
                     <span class="pledge-kicker">Contrôle</span>
                     <h3>Vous décidez</h3>
                     <p>Supprimez une conversation quand vous le souhaitez, définitivement.</p>
+                    <span class="gallery-index">02</span>
                 </article>
-                <article class="pledge" data-reveal style="--d: .2s">
+                <article class="gallery-item is-sky" tabindex="0" data-gallery-item>
                     <span class="pledge-kicker">Transparence</span>
                     <h3>Pistes, pas diagnostic</h3>
                     <p>Les hypothèses proposées sont indicatives et toujours accompagnées d'un avertissement.</p>
+                    <span class="gallery-index">03</span>
                 </article>
-                <article class="pledge is-alert" data-reveal style="--d: .3s">
+                <article class="gallery-item is-alert" tabindex="0" data-gallery-item>
                     <span class="pledge-kicker">En cas d'urgence</span>
                     <h3>Appelez les secours</h3>
                     <p>N'utilisez pas l'assistant&nbsp;: contactez immédiatement les services d'urgence.</p>
+                    <span class="gallery-index">04</span>
                 </article>
             </div>
         </div>
@@ -280,7 +374,12 @@
     <section class="cta-wrap">
         <div class="container">
             <div class="cta-block" data-reveal data-header="dark">
-                <h2>Posez votre première question.</h2>
+                <div class="cta-float" aria-hidden="true">
+                    <span class="float-bubble is-user">Quels sont les symptômes de la grippe&nbsp;?</span>
+                    <span class="float-bubble">Fièvre, courbatures, fatigue…</span>
+                    <span class="float-bubble is-check">✓ Rendez-vous confirmé</span>
+                </div>
+                <h2>Posez votre première <em>question</em>.</h2>
                 <p>Créez votre compte en quelques secondes et commencez la conversation.</p>
                 <div class="hero-actions">
                     <a href="{% url 'inscription' %}" class="btn btn-blue btn-lg">Créer un compte</a>
@@ -315,6 +414,7 @@
         </div>
         <div class="footer-bottom">© 2026 {{ plateforme_nom }} — données fictives uniquement.</div>
     </div>
+    <div class="footer-wordmark" aria-hidden="true">{{ plateforme_nom }}</div>
 </footer>
 </body>
 </html>
