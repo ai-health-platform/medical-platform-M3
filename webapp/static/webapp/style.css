@@ -517,6 +517,9 @@ a { -webkit-tap-highlight-color: transparent; }
     gap: 18px;
 }
 
+/* Un nouveau message défile au-dessus de la zone de saisie, jamais dessous. */
+.conversation > * { scroll-margin-bottom: 150px; }
+
 .message {
     display: flex;
     align-items: flex-end;
@@ -609,10 +612,10 @@ a { -webkit-tap-highlight-color: transparent; }
 /* Options de diagnostic : le choix se remplit de marine au survol */
 
 .diagnosis-options {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
 }
 
 .diagnosis-options form { margin: 0; }
@@ -627,18 +630,186 @@ a { -webkit-tap-highlight-color: transparent; }
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-size 0.5s var(--ease-io), color 0.3s var(--ease) 0.1s, border-color 0.3s var(--ease);
+    transition: background-size 0.5s var(--ease-io), color 0.3s var(--ease) 0.1s, border-color 0.3s var(--ease), transform 0.3s var(--ease);
 }
 
-.diagnosis-options .diagnosis-option { margin: 0; }
+/* Réponses Oui / Non : grandes pastilles, la réponse choisie reste marquée */
+.message-text.is-question { width: min(560px, 100%); box-sizing: border-box; padding: 18px 20px 20px; font-size: 16px; }
+
+.diagnosis-options .diagnosis-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -12px rgba(0, 34, 55, 0.5);
+}
+
+.diagnosis-options .diagnosis-option::before {
+    content: "";
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.45;
+    font-size: 11px;
+    line-height: 1;
+    transition: opacity 0.3s var(--ease), background-color 0.3s var(--ease);
+}
 
 .diagnosis-option:hover:not(:disabled) {
     border-color: var(--navy);
     color: var(--white);
     background-size: 100% 100%;
+    transform: translateY(-2px);
 }
 
-.diagnosis-option:disabled { cursor: default; opacity: 0.5; }
+.diagnosis-options .diagnosis-option:hover:not(:disabled)::before { opacity: 1; }
+
+.diagnosis-option:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.diagnosis-option:disabled { cursor: default; opacity: 0.45; box-shadow: none; }
+
+.diagnosis-option.is-chosen,
+.diagnosis-option.is-chosen:disabled {
+    border-color: var(--navy);
+    color: var(--white);
+    background-size: 100% 100%;
+    opacity: 1;
+}
+
+.diagnosis-options .diagnosis-option.is-chosen::before {
+    content: "✓";
+    border-color: var(--blue);
+    color: var(--navy);
+    background: var(--blue);
+    opacity: 1;
+}
+
+/* Formulaire de rendez-vous : chaque information dans son propre champ */
+.message-text:has(.appointment-form) { width: min(600px, 100%); box-sizing: border-box; padding: 18px 20px 20px; }
+
+.appointment-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    margin-top: 16px;
+}
+
+.appointment-field { display: grid; gap: 6px; min-width: 0; }
+
+.appointment-field.is-wide { grid-column: 1 / -1; }
+
+.appointment-field > span { color: var(--navy); font-size: 13px; font-weight: 600; }
+
+.appointment-field input,
+.appointment-field select {
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border: 1px solid rgba(0, 34, 55, 0.18);
+    border-radius: 14px;
+    color: var(--navy);
+    background: var(--paper);
+    font: inherit;
+    font-size: 15px;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.appointment-field input::placeholder { color: #8a93a0; }
+
+.appointment-field input:focus,
+.appointment-field select:focus {
+    outline: none;
+    border-color: var(--navy);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(184, 212, 255, 0.6);
+}
+
+.appointment-field input:user-invalid { border-color: #c2553a; }
+
+.appointment-field input:disabled,
+.appointment-field select:disabled { opacity: 0.6; cursor: default; }
+
+.appointment-status { grid-column: 1 / -1; margin-top: -4px; color: #7a4a3a; font-size: 13px; }
+
+.appointment-status:empty { display: none; }
+
+.appointment-field select:disabled { color: #6b7380; }
+
+.appointment-submit {
+    grid-column: 1 / -1;
+    min-height: 50px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--white);
+    background: var(--navy);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.3s var(--ease), background-color 0.3s var(--ease);
+}
+
+.appointment-submit:hover:not(:disabled) { background: var(--navy-2); transform: translateY(-2px); }
+
+.appointment-submit:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.appointment-submit:disabled { opacity: 0.45; cursor: default; }
+
+@media (max-width: 600px) {
+    .appointment-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Rendez-vous confirmé */
+.message-text.is-confirmed {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    align-items: center;
+    padding: 16px 20px;
+    color: var(--navy);
+    font-weight: 600;
+}
+
+.message-text.is-confirmed::before {
+    content: "✓";
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: var(--white);
+    background: var(--green);
+    font-size: 18px;
+}
+
+.confirmed-detail { color: var(--text); font-size: 14px; font-weight: 400; }
+
+/* Rappel médical, une seule fois par conversation */
+.medical-note {
+    align-self: center;
+    margin: 4px auto;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: #7a4a3a;
+    background: rgba(255, 179, 157, 0.22);
+    font-size: 13px;
+    text-align: center;
+    animation: monte 0.6s var(--ease) both;
+}
 
 .hypothesis-list { display: grid; gap: 8px; }
 
@@ -876,6 +1047,7 @@ a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
     .rise,
     .message,
+    .medical-note,
     .conversation-item,
     .status-dot,
     .loading-spinner,
@@ -884,5 +1056,6 @@ a { -webkit-tap-highlight-color: transparent; }
     .sidebar::before { animation: none; }
     .suggestion,
     .diagnosis-option,
+    .appointment-submit,
     .send-button { transition: none; }
 }

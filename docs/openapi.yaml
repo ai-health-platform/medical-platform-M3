@@ -127,6 +127,49 @@ paths:
         '502': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
         '504': {$ref: '#/components/responses/Error'}
+  /api/v1/availability:
+    get:
+      description: >
+        Créneaux libres d'une journée, lus par M4 dans M1, pour le formulaire de
+        rendez-vous du chatbot. Lecture seule : aucune donnée patient n'est renvoyée.
+      security: [{SessionCookie: []}]
+      parameters:
+        - {in: query, name: date, required: true, schema: {type: string, format: date}}
+        - {in: query, name: specialty, required: false, schema: {type: string, maxLength: 150}}
+        - {in: query, name: doctor, required: false, schema: {type: string, maxLength: 150}}
+      responses:
+        '200':
+          description: Créneaux libres, triés par heure puis médecin (100 au plus)
+          headers:
+            X-Request-ID: {schema: {$ref: '#/components/schemas/Id'}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, request_id, data]
+                properties:
+                  status: {type: string, enum: [success]}
+                  request_id: {$ref: '#/components/schemas/Id'}
+                  data:
+                    type: object
+                    required: [slots]
+                    properties:
+                      slots:
+                        type: array
+                        items:
+                          type: object
+                          required: [date, start, end, doctor, specialty]
+                          properties:
+                            date: {type: string, format: date}
+                            start: {type: string, format: date-time}
+                            end: {type: string, format: date-time}
+                            doctor: {type: string}
+                            specialty: {type: string}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
   /api/v1/conversations:
     get:
       description: Conversations du compte connecté, la plus récente d'abord (100 au plus).

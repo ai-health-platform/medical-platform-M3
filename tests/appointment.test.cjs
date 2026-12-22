@@ -62,3 +62,19 @@ test("La conversation renvoyée par le serveur est reprise au message suivant",a
     await p.submit("Quels sont les symptômes de la grippe ?");
     assert.deepEqual(p.sent[1],{message:"Quels sont les symptômes de la grippe ?",conversation_id:"c-fictive"});
 });
+
+test("Le formulaire de rendez-vous envoie les champs saisis sans les extraire du texte",async()=>{
+    const p=page();
+    const original="Je voudrais un rendez-vous en cardiologie.";
+    await p.submit(original);
+    const form=p.elements.find(e=>e.className==="appointment-form");
+    assert.ok(form, "formulaire affiché pour les informations manquantes");
+    const control=name=>p.elements.find(e=>e.name===name && e.className!=="appointment-form");
+    control("patient_name").value="Sara Test";
+    control("contact").value="sara@example.invalid";
+    form.onsubmit({preventDefault(){}});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(p.sent.length,2);
+    assert.deepEqual(p.sent[1],{message:original,parameters:{patient_name:"Sara Test",contact:"sara@example.invalid"}});
+    assert.ok(control("patient_name").disabled, "champs verrouillés après l'envoi");
+});
