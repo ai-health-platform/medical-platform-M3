@@ -192,21 +192,6 @@ body.public {
 
 .link-arrow:hover::after { transform: translateX(4px); }
 
-/* Barre d'annonce */
-
-.announce {
-    position: relative;
-    z-index: 21;
-    padding: 11px 16px;
-    color: var(--white);
-    background: var(--navy);
-    font-size: 15px;
-    font-weight: 500;
-    text-align: center;
-}
-
-.announce span { opacity: 0.8; font-weight: 400; }
-
 /* En-tête flottant : clair sur fond clair, marine sur les sections sombres */
 
 .site-header {
@@ -1404,17 +1389,40 @@ body.public {
 
 .js [data-reveal].is-in { opacity: 1; translate: 0 0; }
 
+/* Écrans larges mais peu hauts (portables, zoom de Windows) : bandeau plus compact */
+
+@media (min-width: 992px) and (max-height: 860px) {
+    .hero { padding-top: 118px; }
+    .hero .eyebrow { margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(38px, min(4.4vw, 7.4vh), 64px); }
+    .hero-lead { margin-top: 14px !important; font-size: 17px; }
+    .hero-actions { margin-top: 20px; }
+    .explore-label { margin: 16px 0 8px; }
+    .explore-card { min-height: 0; padding: 12px 16px; }
+    .explore-card strong { font-size: 20px; margin-bottom: 4px; }
+    .hero-visual { min-height: min(500px, 62vh); }
+}
+
 /* Scènes épinglées : grand écran, JavaScript actif */
 
-@media (min-width: 992px) {
-    .js .hero-pin { height: 230vh; }
+@media (min-width: 992px) and (min-height: 640px) {
+    /* Le bandeau passe au-dessus de la scène marine, qui démarre sous le rideau :
+       dès que le rideau couvre l'écran, le bandeau s'efface et les chapitres sont déjà là. */
+    .js .hero-pin {
+        position: relative;
+        z-index: 2;
+        height: 200vh;
+    }
 
     .js .hero-sticky {
         position: sticky;
         top: 0;
         height: 100vh;
         overflow: hidden;
+        background: var(--paper);
     }
+
+    .js .hero-pin.is-covered .hero-sticky { visibility: hidden; }
 
     .js .hero {
         height: 100%;
@@ -1430,12 +1438,17 @@ body.public {
         display: block;
         border-radius: calc((1 - var(--c, 0)) * 32px) calc((1 - var(--c, 0)) * 32px) 0 0;
         background: var(--navy);
-        transform: translateY(calc((1 - var(--c, 0)) * (100% - 64px)));
+        /* Entièrement sous l'écran au repos : il ne monte qu'au défilement et ne cache rien au chargement. */
+        transform: translateY(calc((1 - var(--c, 0)) * 100%));
     }
 
     .js .curtain-grid { opacity: calc(var(--c, 0) * 1.4 - 0.4); }
 
-    .js .chapters { height: 420vh; }
+    .js .chapters {
+        z-index: 1;
+        height: 420vh;
+        margin-top: -100vh;
+    }
 
     .js .chapters-sticky {
         position: sticky;
@@ -1774,7 +1787,6 @@ body.public {
 }
 
 @media (max-width: 600px) {
-    .announce { font-size: 13px; }
     .header-bar { gap: 12px; padding-left: 14px; }
     .header-actions { gap: 12px; }
     .header-actions .link-plain { display: none; }

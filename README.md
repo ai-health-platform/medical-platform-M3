@@ -57,7 +57,7 @@ Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'e
 ## Pages publiques et marque
 
 - `/` affiche aux visiteurs une page d'accueil (services, fonctionnement, engagements) qui mène à `/inscription`, puis directement au chatbot. Connexion et inscription utilisent la même charte (`webapp/static/webapp/public.css`, animations dans `public.js`, sans dépendance externe ; tout reste visible sans JavaScript ou avec « réduire les animations »).
-- Nom affiché : `M3_PLATFORM_NAME` (par défaut « Santé Assistant »). Logo : remplacer `webapp/static/webapp/marque/logo.svg` (logo provisoire, même nom de fichier). Les deux sont repris par `templates/webapp/_marque.html`.
+- Nom affiché : `M3_PLATFORM_NAME` (par défaut « Orya »). Logo : `webapp/static/webapp/marque/logo.svg`, une bulle de conversation et l'aiguille d'une boussole ; il sert aussi d'icône d'onglet. Les deux sont repris par `templates/webapp/_marque.html`.
 - Polices Inter et Newsreader servies par M3 (`webapp/static/webapp/fonts/`, licence SIL OFL jointe) : aucune requête vers un tiers.
 
 ## Historique des conversations
