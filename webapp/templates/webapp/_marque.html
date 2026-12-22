@@ -1,0 +1,4 @@
+{% load static %}<a href="{% if vers_accueil %}{% url 'accueil' %}{% else %}{% url 'home' %}{% endif %}" class="brand{% if clair %} brand-light{% endif %}">
+    <img src="{% static 'webapp/marque/logo.svg' %}" alt="" width="34" height="34" class="brand-logo">
+    <span class="brand-name">{{ plateforme_nom }}</span>
+</a>

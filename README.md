@@ -35,7 +35,7 @@ Seul composant exposé au navigateur : afficher l'interface, valider chaque dema
 ## 5. Interfaces
 | Méthode | Chemin | Accès | Contenu |
 |---|---|---|---|
-| GET | `/` | Session (sinon redirection vers `/connexion`) | Interface web |
+| GET | `/` | Aucun pour l'accueil public ; session pour le chatbot | Page d'accueil (visiteur) ou chatbot (utilisateur connecté) |
 | GET, POST | `/connexion`, `/inscription` | Aucun (formulaires avec jeton CSRF) | Connexion, création de compte |
 | POST | `/deconnexion` | Session + jeton CSRF | Fin de session côté serveur |
 | GET | `/api/v1/health` | Aucun | 200, status ok |
@@ -53,6 +53,12 @@ Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'e
 - Base SQLite : `M3_DB_PATH` (dans l'image : `/app/var/db.sqlite3`). Monter un volume sur `/app/var` pour conserver les comptes. Le conteneur applique les migrations à chaque démarrage.
 - Compte de démonstration optionnel : `M3_DEMO_USERNAME` et `M3_DEMO_PASSWORD` (valeurs fictives). Créé ou remis à jour au démarrage par `python manage.py creer_compte_demo`.
 - L'identité reste dans M3 : rien de nouveau n'est envoyé à M4.
+
+## Pages publiques et marque
+
+- `/` affiche aux visiteurs une page d'accueil (services, fonctionnement, engagements) qui mène à `/inscription`, puis directement au chatbot. Connexion et inscription utilisent la même charte (`webapp/static/webapp/public.css`, animations dans `public.js`, sans dépendance externe ; tout reste visible sans JavaScript ou avec « réduire les animations »).
+- Nom affiché : `M3_PLATFORM_NAME` (par défaut « Santé Assistant »). Logo : remplacer `webapp/static/webapp/marque/logo.svg` (logo provisoire, même nom de fichier). Les deux sont repris par `templates/webapp/_marque.html`.
+- Polices Inter et Newsreader servies par M3 (`webapp/static/webapp/fonts/`, licence SIL OFL jointe) : aucune requête vers un tiers.
 
 ## Historique des conversations
 

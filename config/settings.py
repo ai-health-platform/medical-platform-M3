@@ -79,6 +79,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "webapp.context_processors.plateforme",
             ],
         },
     },
@@ -112,6 +113,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Nom affiché de la plateforme (pages publiques). Le logo est webapp/static/webapp/marque/logo.svg.
+PLATFORM_NAME = os.getenv("M3_PLATFORM_NAME", "").strip() or "Santé Assistant"
 
 LOGIN_URL = "connexion"
 LOGIN_REDIRECT_URL = "home"

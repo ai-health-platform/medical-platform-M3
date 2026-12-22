@@ -1,8 +1,10 @@
 """Historique des conversations : enregistrement, propriété, lecture, suppression (données fictives)."""
 import uuid
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.db.models import F
 from django.test import TestCase
 
 from webapp.models import Conversation, Message
@@ -125,6 +127,8 @@ class Historique(TestCase):
         Conversation.objects.create(user=self.bob, title="Conversation de Bob")
         first = self.post(message="Première question").json()["conversation_id"]
         second = self.post(message="Deuxième question").json()["conversation_id"]
+        # Horloge grossière sous Windows : garantit que la seconde est bien la plus récente.
+        Conversation.objects.filter(id=second).update(updated_at=F("updated_at") + timedelta(seconds=1))
         r = self.client.get("/api/v1/conversations")
         self.assertEqual(r.status_code, 200)
         items = r.json()["data"]["conversations"]
