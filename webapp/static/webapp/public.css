@@ -1389,9 +1389,23 @@ body.public {
 
 .js [data-reveal].is-in { opacity: 1; translate: 0 0; }
 
+/* Écrans larges mais peu hauts (portables, zoom de Windows) : bandeau plus compact */
+
+@media (min-width: 992px) and (max-height: 860px) {
+    .hero { padding-top: 118px; }
+    .hero .eyebrow { margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(38px, min(4.4vw, 7.4vh), 64px); }
+    .hero-lead { margin-top: 14px !important; font-size: 17px; }
+    .hero-actions { margin-top: 20px; }
+    .explore-label { margin: 16px 0 8px; }
+    .explore-card { min-height: 0; padding: 12px 16px; }
+    .explore-card strong { font-size: 20px; margin-bottom: 4px; }
+    .hero-visual { min-height: min(500px, 62vh); }
+}
+
 /* Scènes épinglées : grand écran, JavaScript actif */
 
-@media (min-width: 992px) {
+@media (min-width: 992px) and (min-height: 640px) {
     /* Le bandeau passe au-dessus de la scène marine, qui démarre sous le rideau :
        dès que le rideau couvre l'écran, le bandeau s'efface et les chapitres sont déjà là. */
     .js .hero-pin {
@@ -1424,7 +1438,8 @@ body.public {
         display: block;
         border-radius: calc((1 - var(--c, 0)) * 32px) calc((1 - var(--c, 0)) * 32px) 0 0;
         background: var(--navy);
-        transform: translateY(calc((1 - var(--c, 0)) * (100% - 64px)));
+        /* Entièrement sous l'écran au repos : il ne monte qu'au défilement et ne cache rien au chargement. */
+        transform: translateY(calc((1 - var(--c, 0)) * 100%));
     }
 
     .js .curtain-grid { opacity: calc(var(--c, 0) * 1.4 - 0.4); }
