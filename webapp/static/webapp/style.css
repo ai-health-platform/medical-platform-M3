@@ -478,11 +478,8 @@ a { -webkit-tap-highlight-color: transparent; }
     border-radius: 18px;
     color: var(--ink);
     text-align: left;
-    cursor: pointer;
-    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+    cursor: default;
 }
-
-.suggestion:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); }
 
 .suggestion strong {
     display: block;
@@ -1066,7 +1063,6 @@ a { -webkit-tap-highlight-color: transparent; }
     .loading-spinner::before,
     .loading-spinner::after,
     .sidebar::before { animation: none; }
-    .suggestion,
     .diagnosis-option,
     .appointment-submit,
     .send-button { transition: none; }
