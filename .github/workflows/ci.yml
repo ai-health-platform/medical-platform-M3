@@ -39,3 +39,26 @@ jobs:
             docker tag "$LOCAL_IMAGE" "$image:$channel"
             docker push "$image:$channel"
           fi
+      - name: Deploy tested image to Orya
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOCAL_IMAGE: integration-m3
+          ORYA_HOST: ${{ secrets.ORYA_HOST }}
+          ORYA_KNOWN_HOSTS: ${{ secrets.ORYA_KNOWN_HOSTS }}
+          ORYA_SSH_KEY: ${{ secrets.ORYA_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ORYA_SSH_KEY" ] || [ -z "$ORYA_HOST" ] || [ -z "$ORYA_KNOWN_HOSTS" ]; then
+            echo "ORYA_* secrets missing: deployment skipped."; exit 0
+          fi
+          head=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" | jq -er '.object.sha')
+          if [[ "$head" != "$GITHUB_SHA" ]]; then echo "A newer commit is on main: deployment left to its run."; exit 0; fi
+          dir="$(mktemp -d)"; trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$ORYA_SSH_KEY" > "$dir/key"; chmod 600 "$dir/key"
+          printf '%s\n' "$ORYA_KNOWN_HOSTS" > "$dir/known_hosts"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:main"
+          docker tag "$LOCAL_IMAGE" "$image"
+          docker save "$image" | gzip -1 \
+            | ssh -i "$dir/key" -o IdentitiesOnly=yes -o UserKnownHostsFile="$dir/known_hosts" \
+                  -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "$ORYA_HOST" image
