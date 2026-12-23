@@ -68,6 +68,14 @@ Règles communes : JSON UTF-8 ; `X-Request-ID` ; `X-Internal-Token` ; format d'e
 - Une conversation d'un autre compte, inexistante ou mal formée répond 404 NOT_FOUND, sans appel à M4. Suppression une par une par l'utilisateur ; la suppression d'un compte efface ses conversations. Aucun effacement automatique. Les tables ne sont pas exposées dans l'admin Django.
 - La soumission HTML de secours (sans JavaScript) n'alimente pas l'historique.
 
+## Déploiement HTTPS
+
+Derrière un proxy inverse qui termine TLS (Caddy dans `docker-compose.deploy.yml` de M5) :
+`DJANGO_ALLOWED_HOSTS=<domaine>`, `CSRF_TRUSTED_ORIGINS=https://<domaine>` et `M3_HTTPS=1`.
+M3 marque alors les cookies de session et CSRF `Secure`, lit `X-Forwarded-Proto` et envoie HSTS
+(`SECURE_HSTS_SECONDS`, 3600 par défaut). La redirection HTTP vers HTTPS reste au proxy, pour que
+la sonde de santé interne continue en HTTP. En local, rien ne change.
+
 ## Démarrage et vérification
 
 Utiliser le dépôt medical-global-orchestration pour lancer les services ensemble. Copier .env.example en .env uniquement en local. INTENT_BACKEND=stub active une classification déterministe hors ligne pour les tests. Le mode groq nécessite une configuration distincte et transmet le message au fournisseur. Utiliser exclusivement des données synthétiques.
