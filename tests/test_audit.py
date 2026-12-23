@@ -50,6 +50,23 @@ class Audit(TestCase):
             with self.subTest(text=text):
                 self.assertEqual(classify_intent(text)["intent"],kind)
 
+    def test_definition_questions_are_general_unless_personal_symptom(self):
+        cases = [("c'est quoi la fiévre", "general_question"),
+                 ("C’est quoi la fièvre ?", "general_question"),
+                 ("La fièvre, c'est quoi ?", "general_question"),
+                 ("Qu'est-ce que la toux ?", "general_question"),
+                 ("Que signifie avoir de la fièvre ?", "general_question"),
+                 ("Définition de la douleur chronique", "general_question"),
+                 ("Explique-moi la fièvre", "general_question"),
+                 ("Combien de temps dure une fièvre ?", "general_question"),
+                 ("Pourquoi j'ai de la fièvre ?", "symptom_question"),
+                 ("Est-ce grave si j'ai mal à la tête depuis hier ?", "symptom_question"),
+                 ("Comment faire baisser ma fièvre ?", "symptom_question"),
+                 ("J'ai de la fièvre", "symptom_question")]
+        for text, kind in cases:
+            with self.subTest(text=text):
+                self.assertEqual(classify_intent(text)["intent"], kind)
+
     def test_real_backend_cannot_override_protected_cases(self):
         with patch.dict(os.environ, INTENT_BACKEND="groq", GROQ_API_KEY=""), patch("webapp.services.intent_classifier.Groq") as groq:
             self.assertEqual(classify_intent("Je souhaite une consultation, "+CHEST)["intent"], "symptom_question")
