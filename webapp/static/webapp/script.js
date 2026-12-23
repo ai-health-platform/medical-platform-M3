@@ -25,20 +25,6 @@ document.addEventListener("DOMContentLoaded", function () {
         composer.requestSubmit(sendButton);
     });
 
-    // Gestion des boutons de suggestion
-    document.querySelectorAll(".suggestion").forEach((button) => {
-
-        button.addEventListener("click", function () {
-
-            clearDraft();
-            messageInput.value = button.dataset.message;
-
-            resizeInput();
-            messageInput.focus();
-
-        });
-
-    });
 
     const chat = document.querySelector(".conversation");
     function bubble(text, role = "assistant") {
