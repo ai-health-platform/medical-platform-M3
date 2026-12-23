@@ -6,8 +6,8 @@ const source = fs.readFileSync("webapp/static/webapp/script.js","utf8");
 
 function page(extra={}) {
     const elements = [];
-    function element() {
-        const el = {value:"",style:{},dataset:{},children:[],focus(){},scrollIntoView(){},
+    function element(tag) {
+        const el = {tag,value:"",style:{},dataset:{},children:[],focus(){},scrollIntoView(){},
             append(child){this.children.push(child);},addEventListener(k,fn){this[k]=fn;},
             requestSubmit(){this.submit({preventDefault(){}});},
             querySelector(){return element();},querySelectorAll(){return [];}};
@@ -95,4 +95,24 @@ test("Entrée envoie le message, Maj+Entrée et la saisie composée n'envoient r
     await new Promise(resolve=>setImmediate(resolve));
     assert.deepEqual(p.sent,[{message:"Bonjour"}]);
     assert.equal(p.input.value,"","champ vidé après l'envoi");
+});
+
+test("Une réponse générale en Markdown est mise en forme, comme du texte uniquement",async()=>{
+    const answer="**La fièvre (ou hyperthermie) :** C'est une élévation de la température.\n\n"+
+        "### Ce qui peut provoquer la fièvre\n- **Infections** : virales.\n- Inflammations.\n\n"+
+        "1. Mesurer\n2. Consulter\n\nAttention <img src=x onerror=alert(1)>";
+    const p=page({type:"answer",data:{answer,sources:[]}});
+    await p.submit("c'est quoi la fièvre");
+    const text=el=>typeof el==="string"?el:(el.textContent||"")+el.children.map(text).join("");
+    const of=tag=>p.elements.filter(e=>e.tag===tag);
+    assert.deepEqual(of("strong").map(text),["La fièvre (ou hyperthermie) :","Infections"]);
+    const heading=of("p").find(e=>e.className==="answer-heading");
+    assert.equal(text(heading),"Ce qui peut provoquer la fièvre");
+    assert.equal(of("ul").length,1);
+    assert.equal(of("ol").length,1);
+    assert.deepEqual(of("li").map(text),["Infections : virales.","Inflammations.","Mesurer","Consulter"]);
+    const all=p.elements.map(text).join(" ");
+    assert.ok(!/\*\*|###/.test(all),"plus de symboles Markdown");
+    assert.ok(all.includes("<img src=x onerror=alert(1)>"),"le HTML reste du texte");
+    assert.ok(!p.elements.some(e=>"innerHTML" in e),"aucun innerHTML");
 });

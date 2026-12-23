@@ -53,6 +53,57 @@ document.addEventListener("DOMContentLoaded", function () {
         return content;
     }
 
+    // Mise en forme des réponses générales (Markdown simple renvoyé par le modèle) :
+    // titres, listes, gras et paragraphes. Tout est inséré comme texte, jamais comme HTML.
+    function inline(parent, text) {
+        String(text).split(/(\*\*[^*\n]+?\*\*|__[^_\n]+?__)/).forEach((part, i) => {
+            if (!part) return;
+            if (i % 2) {
+                const strong = document.createElement("strong");
+                strong.textContent = part.slice(2, -2);
+                parent.append(strong);
+            } else parent.append(part.replace(/`([^`]*)`/g, "$1"));
+        });
+    }
+    function richText(node, text) {
+        node.textContent = "";
+        node.classList && node.classList.add("is-rich");
+        let list = null, listTag = "", para = null;
+        const close = () => { list = null; para = null; };
+        for (const raw of String(text).replace(/\r\n?/g, "\n").split("\n")) {
+            const line = raw.trim();
+            if (!line || /^(?:-{3,}|\*{3,}|_{3,})$/.test(line)) { close(); continue; }
+            const heading = line.match(/^#{1,6}\s+(.*)$/);
+            const bullet = line.match(/^(?:[-*•+])\s+(.*)$/);
+            const numbered = line.match(/^(\d+)[.)]\s+(.*)$/);
+            if (heading) {
+                close();
+                const h = document.createElement("p");
+                h.className = "answer-heading";
+                inline(h, heading[1].replace(/\*\*/g, ""));
+                node.append(h);
+            } else if (bullet || numbered) {
+                const tag = bullet ? "ul" : "ol";
+                if (!list || listTag !== tag) {
+                    para = null;
+                    list = document.createElement(tag);
+                    listTag = tag;
+                    if (numbered && numbered[1] !== "1") list.start = +numbered[1];
+                    node.append(list);
+                }
+                const li = document.createElement("li");
+                inline(li, bullet ? bullet[1] : numbered[2]);
+                list.append(li);
+            } else {
+                list = null;
+                if (para) para.append(document.createElement("br"));
+                else { para = document.createElement("p"); node.append(para); }
+                inline(para, line);
+            }
+        }
+        return node;
+    }
+
     // Libellés lisibles des réponses ; la valeur envoyée au serveur reste inchangée.
     const answerLabels = {oui: "Oui", non: "Non", ne_sait_pas: "Je ne sais pas"};
     const answerLabel = value => answerLabels[value] ||
@@ -320,8 +371,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             else bubble("Ce créneau est indisponible.");
         } else {
-            bubble(d.message || d.answer || d.emergency_message ||
-                (d.hypotheses.length ? "Hypothèses indicatives : " + d.hypotheses.map(h => h.disease).join(", ") : "Consultez un professionnel de santé."));
+            const text = d.message || d.answer || d.emergency_message ||
+                (d.hypotheses.length ? "Hypothèses indicatives : " + d.hypotheses.map(h => h.disease).join(", ") : "Consultez un professionnel de santé.");
+            richText(bubble(""), text);
         }
         if (result.disclaimer_required) medicalNote();
     }
