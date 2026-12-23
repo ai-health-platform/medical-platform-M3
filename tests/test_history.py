@@ -180,3 +180,24 @@ class Historique(TestCase):
         Conversation.objects.create(user=self.alice, title="A")
         self.alice.delete()
         self.assertFalse(Conversation.objects.exists())
+
+
+@patch("webapp.services.intent_classifier.classify_intent",
+       return_value={"intent": "appointment", "confidence": 1})
+class HistoriqueRendezVous(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user("carla.fictive"))
+
+    @patch("webapp.api.exchange", return_value=(200, {
+        "status": "success", "type": "appointment", "request_id": "req-00000001", "disclaimer_required": False,
+        "data": {"appointment": {"start": "2026-12-31T12:30:00", "doctor": "Dr Demo 03"}}}))
+    def test_formulaire_enregistre_un_resume_lisible_sans_contact(self, exchange, classify):
+        r = self.client.post("/api/v1/messages", {
+            "message": "rendez vous",
+            "parameters": {"patient_name": "Sara Test", "contact": "sara@example.invalid",
+                           "preferred_date": "2026-12-31", "preferred_time": "12:30",
+                           "doctor": "Dr Demo 03", "specialty": "Cardiologie"}}, content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        text = Message.objects.get(role="user").content["text"]
+        self.assertEqual(text, "Nom : Sara Test · Rendez-vous : 2026-12-31 à 12:30 avec Dr Demo 03")
+        self.assertNotIn("sara@example.invalid", text)

@@ -128,6 +128,8 @@ def messages(request):
     if (status == 200 and obj.get("status") == "success" and obj.get("type")
             and (conversation is not None or "message" in body)):
         text = body["message"] if "message" in body else str(body["answer"]["value"])
+        if body.get("parameters"):
+            text = history.booking_text(body["parameters"])
         try:
             obj["conversation_id"] = str(history.record(request.user, conversation, text, obj).id)
         except Exception:
