@@ -1071,3 +1071,9 @@ a { -webkit-tap-highlight-color: transparent; }
     .appointment-submit,
     .send-button { transition: none; }
 }
+.message-text.is-rich .answer-table { margin: 10px 0; overflow-x: auto; }
+.message-text.is-rich .answer-table table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+.message-text.is-rich .answer-table th,
+.message-text.is-rich .answer-table td { padding: 7px 10px; border-bottom: 1px solid rgba(0, 32, 51, 0.1); text-align: left; vertical-align: top; }
+.message-text.is-rich .answer-table th { font-weight: 600; color: var(--navy); border-bottom-width: 2px; }
+.message-text.is-rich .answer-table tr:last-child td { border-bottom: 0; }
