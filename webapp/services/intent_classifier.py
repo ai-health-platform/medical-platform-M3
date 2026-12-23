@@ -61,6 +61,13 @@ class IntentClassificationError(Exception):
 BOOKING = re.compile(r"\b(?:rendez[- ]?vous|rdv|reserv\w*|consultation\w*)\b")
 CHANGE = re.compile(r"\b(?:annul\w*|deplac\w*|modifi\w*|report\w*|decal\w*|reprogramm\w*|supprim\w*|renonc\w*)\b")
 REFUSAL = re.compile(r"\b(?:pas|aucun\w*|jamais|sans|refus\w*|rien)\b|\bne\b.{0,40}\bplus\b|\bplus de\b")
+# Mode stub : une question de définition ou d'information est générale, sauf si elle décrit
+# un symptôme personnel ("pourquoi j'ai de la fièvre ?" reste un parcours de symptômes).
+GENERAL = re.compile(r"^(?:quel|comment|pourquoi|qu.est|est-ce|ou |qui |que |combien)"
+                     r"|c.?est quoi|qu.?est[- ]ce (?:que|qu)|que (?:veut dire|signifie)|\bdefini\w*"
+                     r"|\bexpliqu\w*|parle[- ]?moi|a quoi (?:sert|servent|est du)|informations generales")
+SYMPTOM = re.compile(r"\b(?:fievre|toux|touss\w*|douleur\w*|mal|symptome\w*|souffre)\b")
+PERSONAL = re.compile(r"\b(?:j.?ai|je|me|mon|ma|mes|depuis)\b")
 NO_CHANGE = ("Aucune réservation effectuée. Cette interface permet uniquement de créer "
              "un nouveau rendez-vous. Pour modifier ou annuler, contactez le secrétariat.")
 
@@ -101,11 +108,12 @@ def classify_intent(user_message: str, apply_threshold=True) -> dict:
 
     if os.getenv("INTENT_BACKEND", "groq") == "stub":
         # Classification déterministe pour les essais hors ligne uniquement.
+        symptom = SYMPTOM.search(text)
         if booking:
             intent = "appointment"
-        elif re.match(r"^(quel|comment|pourquoi|qu.est|est-ce|ou |qui |que )", text) or "informations generales" in text:
+        elif GENERAL.search(text) and not (symptom and PERSONAL.search(text)):
             intent = "general_question"
-        elif re.search(r"\b(?:fievre|toux|touss\w*|douleur\w*|mal|symptome\w*|souffre)\b", text):
+        elif symptom:
             intent = "symptom_question"
         else:
             intent = "unknown"
