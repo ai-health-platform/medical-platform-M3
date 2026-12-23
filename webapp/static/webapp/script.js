@@ -65,13 +65,45 @@ document.addEventListener("DOMContentLoaded", function () {
             } else parent.append(part.replace(/`([^`]*)`/g, "$1"));
         });
     }
+    // Tableau Markdown : | a | b | puis |---|---| ; la ligne de séparation est retirée.
+    const cells = line => line.replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+    const isSeparator = line => /^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?$/.test(line);
+    function table(rows) {
+        const wrap = document.createElement("div");
+        wrap.className = "answer-table";
+        const t = document.createElement("table");
+        const header = rows.length > 1 && isSeparator(rows[1]);
+        const width = cells(rows[0]).length;
+        rows.forEach((row, i) => {
+            if (isSeparator(row)) return;
+            const tr = document.createElement("tr");
+            const values = cells(row);
+            for (let c = 0; c < Math.max(width, values.length); c++) {
+                const cell = document.createElement(header && i === 0 ? "th" : "td");
+                inline(cell, (values[c] || "").replace(/<br\s*\/?>/gi, " "));
+                tr.append(cell);
+            }
+            t.append(tr);
+        });
+        wrap.append(t);
+        return wrap;
+    }
     function richText(node, text) {
         node.textContent = "";
         node.classList && node.classList.add("is-rich");
         let list = null, listTag = "", para = null;
         const close = () => { list = null; para = null; };
-        for (const raw of String(text).replace(/\r\n?/g, "\n").split("\n")) {
-            const line = raw.trim();
+        const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+        for (let n = 0; n < lines.length; n++) {
+            const line = lines[n].trim();
+            if (line.startsWith("|") && n + 1 < lines.length && isSeparator(lines[n + 1].trim())) {
+                close();
+                const rows = [];
+                while (n < lines.length && lines[n].trim().startsWith("|")) rows.push(lines[n++].trim());
+                n--;
+                node.append(table(rows));
+                continue;
+            }
             if (!line || /^(?:-{3,}|\*{3,}|_{3,})$/.test(line)) { close(); continue; }
             const heading = line.match(/^#{1,6}\s+(.*)$/);
             const bullet = line.match(/^(?:[-*•+])\s+(.*)$/);
@@ -363,7 +395,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (live && body.message) {
                     appointmentForm(bubble("Pour réserver, complétez ces informations :"), body, d.missing_fields);
                 } else {
-                    bubble("Informations manquantes : " + d.missing_fields.map(k => labels[k] || k).join(", ") + ". ");
+                    bubble("Formulaire de rendez-vous proposé (" + d.missing_fields.map(k => labels[k] || k).join(", ") + ").");
                 }
             }
             else if (live && body.message) {
