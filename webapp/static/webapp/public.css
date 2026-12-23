@@ -595,42 +595,6 @@ body.public {
     font-size: 12px;
 }
 
-/* Défilement continu d'exemples de demandes */
-
-.marquee {
-    overflow: hidden;
-    margin-top: auto;
-    padding: 22px 0 54px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.marquee-track {
-    display: flex;
-    width: max-content;
-    animation: defile 56s linear infinite;
-}
-
-.marquee-track ul {
-    display: flex;
-    gap: 56px;
-    margin: 0;
-    padding: 0 28px;
-    list-style: none;
-}
-
-.marquee-track li {
-    color: var(--muted);
-    font-family: var(--serif);
-    font-size: 22px;
-    font-style: italic;
-    white-space: nowrap;
-}
-
-@keyframes defile {
-    to { translate: -50% 0; }
-}
-
 /* Rideau marine (actif seulement sur grand écran avec JavaScript) */
 
 .curtain { display: none; }
@@ -1760,7 +1724,6 @@ body.public {
     .visual-panel { inset: 56px 24px 64px 64px; }
     .panel-quote { left: 200px; }
     .visual-caption { left: 64px; }
-    .marquee { padding-bottom: 30px; }
     .service-grid { grid-template-columns: 1fr; }
     .service-card { min-height: 0; }
     .service-card .ui-card { margin-top: 28px; }
@@ -1810,7 +1773,6 @@ body.public {
     html { scroll-behavior: auto; }
     .rise,
     .visual-panel,
-    .marquee-track,
     .ecg,
     .pulse-ring,
     .hub-halo,

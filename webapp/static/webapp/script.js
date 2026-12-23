@@ -17,6 +17,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     messageInput.addEventListener("input", resizeInput);
 
+    // Entrée envoie le message ; Maj+Entrée ajoute une ligne. Pendant une saisie composée
+    // (accents, clavier IME), Entrée valide le caractère et n'envoie rien.
+    messageInput.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        composer.requestSubmit(sendButton);
+    });
+
     // Gestion des boutons de suggestion
     document.querySelectorAll(".suggestion").forEach((button) => {
 

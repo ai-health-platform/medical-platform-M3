@@ -9,6 +9,7 @@ function page(extra={}) {
     function element() {
         const el = {value:"",style:{},dataset:{},children:[],focus(){},scrollIntoView(){},
             append(child){this.children.push(child);},addEventListener(k,fn){this[k]=fn;},
+            requestSubmit(){this.submit({preventDefault(){}});},
             querySelector(){return element();},querySelectorAll(){return [];}};
         elements.push(el);
         return el;
@@ -77,4 +78,21 @@ test("Le formulaire de rendez-vous envoie les champs saisis sans les extraire du
     assert.equal(p.sent.length,2);
     assert.deepEqual(p.sent[1],{message:original,parameters:{patient_name:"Sara Test",contact:"sara@example.invalid"}});
     assert.ok(control("patient_name").disabled, "champs verrouillés après l'envoi");
+});
+
+test("Entrée envoie le message, Maj+Entrée et la saisie composée n'envoient rien",async()=>{
+    const p=page();
+    const key=(opts)=>{let prevented=false;
+        p.input.keydown({key:"Enter",shiftKey:false,isComposing:false,keyCode:13,...opts,preventDefault(){prevented=true;}});
+        return prevented;};
+    p.input.value="Bonjour";
+    assert.equal(key({shiftKey:true}),false,"Maj+Entrée garde le retour à la ligne");
+    assert.equal(key({isComposing:true}),false,"saisie composée non interrompue");
+    assert.equal(key({key:"a"}),false);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(p.sent.length,0);
+    assert.equal(key({}),true,"Entrée seule n'insère pas de ligne");
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(p.sent,[{message:"Bonjour"}]);
+    assert.equal(p.input.value,"","champ vidé après l'envoi");
 });
