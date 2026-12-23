@@ -116,3 +116,20 @@ test("Une réponse générale en Markdown est mise en forme, comme du texte uniq
     assert.ok(all.includes("<img src=x onerror=alert(1)>"),"le HTML reste du texte");
     assert.ok(!p.elements.some(e=>"innerHTML" in e),"aucun innerHTML");
 });
+
+test("Un tableau Markdown devient un vrai tableau, sans barres ni ligne de séparation",async()=>{
+    const answer="Les plus courants sont :\n\n| Symptôme | Description |\n|---------|:-----------|\n"+
+        "| **Fièvre élevée** | Souvent entre 38 °C et 40 °C. |\n| Toux sèche | Peut devenir productive.<br>Parfois longue. |\n\nConsultez si besoin.";
+    const p=page({type:"answer",data:{answer,sources:[]}});
+    await p.submit("Quels sont les symptômes de la grippe ?");
+    const text=el=>typeof el==="string"?el:(el.textContent||"")+el.children.map(text).join("");
+    const of=tag=>p.elements.filter(e=>e.tag===tag);
+    assert.equal(of("table").length,1);
+    assert.deepEqual(of("th").map(text),["Symptôme","Description"]);
+    assert.deepEqual(of("td").map(text),["Fièvre élevée","Souvent entre 38 °C et 40 °C.","Toux sèche","Peut devenir productive. Parfois longue."]);
+    assert.deepEqual(of("strong").map(text),["Fièvre élevée"]);
+    assert.equal(of("tr").length,3,"la ligne |---| n'est pas affichée");
+    const all=p.elements.map(text).join(" ");
+    assert.ok(!all.includes("|"),"plus de barres verticales");
+    assert.ok(all.includes("Consultez si besoin."));
+});

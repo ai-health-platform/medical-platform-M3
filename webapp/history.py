@@ -32,6 +32,23 @@ def public_reply(obj):
     return {"type": obj["type"], "disclaimer_required": obj.get("disclaimer_required", False), "data": data}
 
 
+def booking_text(parameters):
+    """Texte enregistré pour un envoi du formulaire de rendez-vous (sans le contact)."""
+    parts = []
+    if parameters.get("patient_name"):
+        parts.append("Nom : " + parameters["patient_name"])
+    if parameters.get("preferred_date"):
+        slot = "Rendez-vous : " + parameters["preferred_date"]
+        if parameters.get("preferred_time"):
+            slot += " à " + parameters["preferred_time"]
+        if parameters.get("doctor"):
+            slot += " avec " + parameters["doctor"]
+        parts.append(slot)
+    elif parameters.get("specialty"):
+        parts.append("Spécialité : " + parameters["specialty"])
+    return " · ".join(parts) or "Formulaire de rendez-vous envoyé"
+
+
 @transaction.atomic
 def record(user, conversation, user_text, obj):
     if conversation is None:
