@@ -1554,11 +1554,7 @@ body.public {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(rgba(184, 212, 255, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(184, 212, 255, 0.07) 1px, transparent 1px);
-    background-size: 84px 84px;
-    animation: dessine 1.6s var(--ease-io) both;
+    display: none;
 }
 
 @keyframes dessine {

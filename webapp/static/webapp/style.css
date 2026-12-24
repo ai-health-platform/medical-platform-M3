@@ -143,9 +143,7 @@ a { -webkit-tap-highlight-color: transparent; }
     z-index: -1;
     background:
         radial-gradient(ellipse 120% 40% at 20% 105%, rgba(48, 110, 170, 0.55), transparent 70%),
-        radial-gradient(ellipse 90% 30% at 100% 0%, rgba(184, 212, 255, 0.12), transparent 70%),
-        linear-gradient(rgba(184, 212, 255, 0.06) 1px, transparent 1px) 0 0 / 56px 56px,
-        linear-gradient(90deg, rgba(184, 212, 255, 0.06) 1px, transparent 1px) 0 0 / 56px 56px;
+        radial-gradient(ellipse 90% 30% at 100% 0%, rgba(184, 212, 255, 0.12), transparent 70%);
     animation: dessine 1.4s var(--ease-io) both;
 }
 
@@ -334,16 +332,23 @@ a { -webkit-tap-highlight-color: transparent; }
 .welcome { padding: 4vh 0 24px; }
 
 .chat-content:has(.conversation .message) .welcome { display: none; }
+.welcome-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 600;
+}
 
 .welcome h1 {
     max-width: 640px;
     margin: 0;
     color: var(--ink);
     font-family: var(--serif);
-    font-size: clamp(28px, 3vw, 36px);
+    font-size: clamp(34px, 4vw, 48px);
     font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
 }
 
 
@@ -351,6 +356,8 @@ a { -webkit-tap-highlight-color: transparent; }
     .chat-content { padding-top: 32px; }
     .welcome { padding-top: 1vh; }
 }
+
+.welcome h1 em { font-style: italic; }
 
 .welcome > p {
     max-width: 560px;

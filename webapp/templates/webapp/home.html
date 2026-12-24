@@ -61,7 +61,8 @@
             {% if not user_message and not error_message and not response_message %}
             <div class="welcome">
 
-                <h1 class="rise rise-1">Bonjour {{ user.get_username }}, comment puis-je vous aider&nbsp;?</h1>
+                <span class="welcome-eyebrow rise rise-1">Bonjour {{ nom_affiche }}</span>
+                <h1 class="rise rise-1">Comment puis-je vous <em>aider</em>&nbsp;?</h1>
 
                 <p class="rise rise-1">
                     Écrivez votre demande dans le champ en bas de page, en quelques mots.
