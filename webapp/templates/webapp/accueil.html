@@ -36,13 +36,15 @@
 <main id="contenu" class="simple">
 
     <section class="simple-hero">
+        <span class="simple-glow" aria-hidden="true"></span>
         <div class="container simple-narrow">
-            <h1>Votre assistant de santé, en quelques mots.</h1>
-            <p class="simple-lead">
+            <span class="simple-pill rise rise-1"><span class="simple-pill-dot" aria-hidden="true"></span>Assistant de santé intelligent</span>
+            <h1 data-split>Votre santé, expliquée en quelques <em>mots</em>.</h1>
+            <p class="simple-lead rise rise-1">
                 Écrivez votre demande comme vous la diriez à quelqu'un&nbsp;: l'assistant prend un rendez-vous,
                 répond à une question de santé ou vous aide à faire le point sur vos symptômes.
             </p>
-            <div class="simple-actions">
+            <div class="simple-actions rise rise-2">
                 {% if user.is_authenticated %}
                 <a href="{% url 'home' %}" class="btn btn-navy btn-lg">Ouvrir le chatbot</a>
                 {% else %}
@@ -50,27 +52,35 @@
                 <a href="{% url 'connexion' %}" class="btn btn-outline btn-lg">Se connecter</a>
                 {% endif %}
             </div>
+            <ul class="simple-trust rise rise-3">
+                <li>Gratuit</li>
+                <li>Conversations privées</li>
+                <li>Réponse en quelques secondes</li>
+            </ul>
         </div>
     </section>
 
     <section class="simple-section" id="services">
         <div class="container">
-            <h2>Ce que vous pouvez faire</h2>
+            <div class="simple-head" data-reveal>
+                <span class="simple-kicker">Services</span>
+                <h2>Ce que vous pouvez faire</h2>
+            </div>
             <div class="simple-cards">
-                <article class="simple-card">
-                    <span class="simple-icon is-sun" aria-hidden="true">📅</span>
+                <article class="simple-card is-sun" data-reveal>
+                    <span class="simple-icon" aria-hidden="true">📅</span>
                     <h3>Prendre un rendez-vous</h3>
                     <p>L'assistant vous propose les créneaux libres et confirme votre rendez-vous.</p>
                     <span class="simple-example">« Je voudrais un rendez-vous en cardiologie »</span>
                 </article>
-                <article class="simple-card">
-                    <span class="simple-icon is-sage" aria-hidden="true">♡</span>
+                <article class="simple-card is-sage" data-reveal style="--d: .12s">
+                    <span class="simple-icon" aria-hidden="true">♡</span>
                     <h3>Décrire des symptômes</h3>
                     <p>Quelques questions simples, puis des pistes et un conseil pour savoir s'il faut consulter.</p>
                     <span class="simple-example">« J'ai de la fièvre et je tousse depuis 3 jours »</span>
                 </article>
-                <article class="simple-card">
-                    <span class="simple-icon is-sky" aria-hidden="true">ⓘ</span>
+                <article class="simple-card is-sky" data-reveal style="--d: .24s">
+                    <span class="simple-icon" aria-hidden="true">ⓘ</span>
                     <h3>Poser une question de santé</h3>
                     <p>Une réponse claire et générale, avec un rappel lorsqu'un avis médical est nécessaire.</p>
                     <span class="simple-example">« Comment prévenir la grippe ? »</span>
@@ -81,24 +91,44 @@
 
     <section class="simple-section is-white" id="fonctionnement">
         <div class="container">
-            <h2>Comment ça marche</h2>
-            <ol class="simple-steps">
-                <li><span class="simple-num">1</span><div><h3>Créez votre compte</h3><p>Un identifiant et un mot de passe suffisent.</p></div></li>
-                <li><span class="simple-num">2</span><div><h3>Écrivez votre demande</h3><p>En français, avec vos propres mots, sans formulaire.</p></div></li>
-                <li><span class="simple-num">3</span><div><h3>Recevez la réponse</h3><p>Elle reste dans votre espace&nbsp;: vous pouvez la relire ou la supprimer.</p></div></li>
+            <div class="simple-head" data-reveal>
+                <span class="simple-kicker">En trois étapes</span>
+                <h2>Comment ça marche</h2>
+            </div>
+            <ol class="simple-steps" data-reveal>
+                <li><span class="simple-num">1</span><h3>Créez votre compte</h3><p>Un identifiant et un mot de passe suffisent.</p></li>
+                <li><span class="simple-num">2</span><h3>Écrivez votre demande</h3><p>En français, avec vos propres mots, sans formulaire.</p></li>
+                <li><span class="simple-num">3</span><h3>Recevez la réponse</h3><p>Elle reste dans votre espace&nbsp;: relisez-la ou supprimez-la quand vous voulez.</p></li>
             </ol>
         </div>
     </section>
 
     <section class="simple-section" id="engagements">
         <div class="container">
-            <h2>À savoir</h2>
-            <ul class="simple-notes">
-                <li><strong>Pas de diagnostic.</strong> Les pistes proposées sont indicatives et ne remplacent pas un médecin.</li>
-                <li><strong>Vos conversations restent privées.</strong> Seul votre compte y a accès.</li>
-                <li><strong>Vous gardez le contrôle.</strong> Supprimez une conversation quand vous le souhaitez.</li>
-                <li class="is-alert"><strong>En cas d'urgence</strong>, n'utilisez pas l'assistant&nbsp;: appelez immédiatement les services d'urgence.</li>
+            <div class="simple-head" data-reveal>
+                <span class="simple-kicker">Engagements</span>
+                <h2>À savoir</h2>
+            </div>
+            <ul class="simple-notes" data-reveal>
+                <li><span class="simple-check" aria-hidden="true">✓</span><div><strong>Pas de diagnostic</strong><p>Les pistes proposées sont indicatives et ne remplacent pas un médecin.</p></div></li>
+                <li><span class="simple-check" aria-hidden="true">✓</span><div><strong>Conversations privées</strong><p>Seul votre compte a accès à vos échanges.</p></div></li>
+                <li><span class="simple-check" aria-hidden="true">✓</span><div><strong>Vous gardez le contrôle</strong><p>Supprimez une conversation quand vous le souhaitez.</p></div></li>
+                <li class="is-alert"><span class="simple-check" aria-hidden="true">!</span><div><strong>En cas d'urgence</strong><p>N'utilisez pas l'assistant&nbsp;: appelez immédiatement les services d'urgence.</p></div></li>
             </ul>
+        </div>
+    </section>
+
+    <section class="simple-cta-wrap">
+        <div class="container">
+            <div class="simple-cta" data-reveal>
+                <h2>Prêt à poser votre première <em>question</em>&nbsp;?</h2>
+                <p>Créez votre compte en quelques secondes et commencez la conversation.</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'home' %}" class="btn btn-blue btn-lg">Ouvrir le chatbot</a>
+                {% else %}
+                <a href="{% url 'inscription' %}" class="btn btn-blue btn-lg">Commencer maintenant</a>
+                {% endif %}
+            </div>
         </div>
     </section>
 
