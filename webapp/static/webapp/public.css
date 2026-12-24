@@ -1856,20 +1856,6 @@ body.public {
     margin-top: 34px;
 }
 
-.simple-trust {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 26px;
-    margin: 28px 0 0;
-    padding: 0;
-    color: var(--muted);
-    font-size: 14px;
-    list-style: none;
-}
-
-.simple-trust li::before { content: "✓"; margin-right: 8px; color: var(--green); font-weight: 600; }
-
 .simple-section { padding: 88px 0; }
 
 .simple-section.is-white { background: var(--white); }
