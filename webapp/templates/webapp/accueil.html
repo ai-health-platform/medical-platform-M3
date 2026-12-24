@@ -36,7 +36,22 @@
 <main id="contenu" class="simple">
 
     <section class="simple-hero">
-        <div class="container simple-narrow">
+        <div class="container simple-hero-grid">
+            <div class="simple-hero-text">
+                <h1>Votre assistant de santé, en quelques mots.</h1>
+                <p class="simple-lead">
+                    Écrivez votre demande comme vous la diriez à quelqu'un&nbsp;: l'assistant prend un rendez-vous,
+                    répond à une question de santé ou vous aide à faire le point sur vos symptômes.
+                </p>
+                <div class="simple-actions">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'home' %}" class="btn btn-navy btn-lg">Ouvrir le chatbot</a>
+                    {% else %}
+                    <a href="{% url 'inscription' %}" class="btn btn-navy btn-lg">Créer un compte gratuit</a>
+                    <a href="{% url 'connexion' %}" class="btn btn-outline btn-lg">Se connecter</a>
+                    {% endif %}
+                </div>
+            </div>
             <!-- Animation 3D (CSS seul) : croix médicale en volume, symboles santé / assistant / rendez-vous en orbite -->
             <div class="o3" aria-hidden="true">
                 <span class="o3-glow"></span>
@@ -52,19 +67,6 @@
                     </div>
                 </div>
                 <span class="o3-shadow"></span>
-            </div>
-            <h1>Votre assistant de santé, en quelques mots.</h1>
-            <p class="simple-lead">
-                Écrivez votre demande comme vous la diriez à quelqu'un&nbsp;: l'assistant prend un rendez-vous,
-                répond à une question de santé ou vous aide à faire le point sur vos symptômes.
-            </p>
-            <div class="simple-actions">
-                {% if user.is_authenticated %}
-                <a href="{% url 'home' %}" class="btn btn-navy btn-lg">Ouvrir le chatbot</a>
-                {% else %}
-                <a href="{% url 'inscription' %}" class="btn btn-navy btn-lg">Créer un compte gratuit</a>
-                <a href="{% url 'connexion' %}" class="btn btn-outline btn-lg">Se connecter</a>
-                {% endif %}
             </div>
         </div>
     </section>
