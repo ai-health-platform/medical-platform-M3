@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#002237">
     <title>Créer un compte — {{ plateforme_nom }}</title>
     <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
-    <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
-    <script src="{% static 'webapp/public.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'webapp/public.css' %}?v={{ version_statique }}">
+    <script src="{% static 'webapp/public.js' %}?v={{ version_statique }}" defer></script>
 </head>
 <body class="public">
 <div class="auth-shell">
@@ -17,11 +17,10 @@
         {% include "webapp/_marque.html" with clair=True %}
         <div class="auth-aside-body">
             <span class="eyebrow rise rise-1">Inscription gratuite</span>
-            <h2 data-split>Un compte, et votre assistant de santé est <em>prêt</em>.</h2>
+            <h2 data-split>Votre assistant de santé est <em>prêt</em>.</h2>
             <ul class="benefits rise rise-1">
-                <li>Rendez-vous, questions de santé et orientation des symptômes au même endroit</li>
-                <li>Vos conversations conservées dans votre espace personnel</li>
-                <li>Suppression d'une conversation à tout moment</li>
+                <li>Rendez-vous, questions et symptômes</li>
+                <li>Conversations privées</li>
             </ul>
             <div class="ui-card rise rise-2" aria-hidden="true">
                 <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
@@ -40,11 +39,11 @@
         <p class="auth-aside-foot">Exemple illustratif, données fictives.</p>
     </aside>
 
-    <main class="auth-main grid-diag">
+    <main class="auth-main">
         <div class="auth-top">Déjà inscrit ?<a href="{% url 'connexion' %}">Se connecter</a></div>
         <div class="auth-panel rise rise-1">
             <h1>Créer un compte</h1>
-            <p class="auth-intro">Choisissez un identifiant et un mot de passe d'au moins 8 caractères. Vous accéderez ensuite directement au chatbot.</p>
+            <p class="auth-intro">Un identifiant et un mot de passe suffisent.</p>
 
             {% if form.errors %}
             <div class="auth-error" role="alert">
@@ -64,14 +63,14 @@
                            value="{{ form.username.value|default_if_none:'' }}"
                            autocomplete="username" autocapitalize="none" maxlength="150" required autofocus
                            aria-describedby="aide-identifiant">
-                    <small id="aide-identifiant">Lettres, chiffres et @ . + - _ uniquement. Évitez votre vrai nom.</small>
+                    <small id="aide-identifiant">Évitez votre vrai nom.</small>
                 </div>
 
                 <div class="field">
                     <label for="{{ form.password1.id_for_label }}">Mot de passe</label>
                     <input type="password" name="password1" id="{{ form.password1.id_for_label }}"
                            autocomplete="new-password" minlength="8" required aria-describedby="aide-mdp">
-                    <small id="aide-mdp">8 caractères minimum, pas uniquement des chiffres.</small>
+                    <small id="aide-mdp">8 caractères minimum.</small>
                 </div>
 
                 <div class="field">
@@ -83,7 +82,7 @@
                 <button type="submit" class="btn btn-navy btn-block">Créer mon compte</button>
             </form>
 
-            <p class="auth-legal">Plateforme de démonstration : n'utilisez ni données réelles ni mot de passe personnel. Cet assistant ne remplace pas un avis médical.</p>
+            <p class="auth-legal">Démonstration : données fictives uniquement.</p>
         </div>
     </main>
 

@@ -9,8 +9,8 @@
     <title>{{ plateforme_nom }}</title>
 
     <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
-    <link rel="stylesheet" href="{% static 'webapp/style.css' %}">
-    <script src="{% static 'webapp/public.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'webapp/style.css' %}?v={{ version_statique }}">
+    <script src="{% static 'webapp/public.js' %}?v={{ version_statique }}" defer></script>
 </head>
 
 <body class="chat-page">
@@ -29,13 +29,6 @@
         <span class="sidebar-label">Vos conversations</span>
         <nav id="conversation-list" class="conversation-list" aria-label="Mes conversations" hidden></nav>
 
-        <div class="sidebar-info">
-            <span class="info-icon" aria-hidden="true">ⓘ</span>
-            <div>
-                <strong>Votre santé, notre priorité</strong>
-                <p>Posez vos questions en langage naturel.</p>
-            </div>
-        </div>
 
         <div class="sidebar-user">
             <span class="user-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
@@ -46,10 +39,6 @@
             </form>
         </div>
 
-        <div class="sidebar-footer">
-            <span class="status-dot"></span>
-            Interface en développement
-        </div>
 
     </aside>
 
@@ -62,14 +51,7 @@
                 {% include "webapp/_marque.html" with vers_accueil=True %}
             </div>
 
-            <span class="topbar-label">
-                <span class="topbar-pulse" aria-hidden="true"></span>
-                Assistant de santé intelligent
-            </span>
 
-            <span class="privacy-label">
-                Interface de démonstration · données fictives
-            </span>
 
         </header>
 
@@ -79,14 +61,8 @@
             {% if not user_message and not error_message and not response_message %}
             <div class="welcome">
 
-                <span class="welcome-eyebrow rise rise-1">Bonjour {{ user.get_username }}</span>
-
-                <h1 data-split>Comment pouvons-nous vous <em>aider</em>&nbsp;?</h1>
-
-                <p class="rise rise-1">
-                    Décrivez votre besoin en quelques mots.
-                    Je vous aiderai à orienter votre demande.
-                </p>
+                <span class="welcome-eyebrow rise rise-1">Bonjour {{ nom_affiche }}</span>
+                <h1 class="rise rise-1">Comment puis-je vous <em>aider</em>&nbsp;?</h1>
 
                 <div class="suggestions">
 
@@ -94,24 +70,23 @@
                         <span class="suggestion-icon">📅</span>
                         <span>
                             <strong>Prendre un rendez-vous</strong>
-                            <small>Exprimer un besoin de rendez-vous médical</small>
+                            <small>« Je voudrais un rendez-vous en cardiologie »</small>
                         </span>
                     </div>
 
-                    <div class="suggestion tint-sage rise rise-2"
-                        style="animation-delay: .86s">
+                    <div class="suggestion tint-sage rise rise-2">
                         <span class="suggestion-icon">♡</span>
                         <span>
-                            <strong>Question sur des symptômes</strong>
-                            <small>Poser une question sur un problème de santé</small>
+                            <strong>Décrire des symptômes</strong>
+                            <small>« J'ai de la fièvre depuis 2 jours »</small>
                         </span>
                     </div>
 
                     <div class="suggestion tint-sky rise rise-3">
                         <span class="suggestion-icon">ⓘ</span>
                         <span>
-                            <strong>Informations générales</strong>
-                            <small>Obtenir des informations sur la santé</small>
+                            <strong>Question de santé</strong>
+                            <small>« Comment prévenir la grippe ? »</small>
                         </span>
                     </div>
 
@@ -355,7 +330,7 @@
 </div>
 
 <!-- Fichier JavaScript externe -->
-<script src="{% static 'webapp/script.js' %}"></script>
+<script src="{% static 'webapp/script.js' %}?v={{ version_statique }}"></script>
 
 </body>
 </html>
