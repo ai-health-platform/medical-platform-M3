@@ -109,7 +109,7 @@ class Inscription(TestCase):
         self.client.force_login(get_user_model().objects.create_user("visite.fictive"))
         r = self.client.get("/accueil")
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "data-curtain")
+        self.assertContains(r, "Ce que vous pouvez faire")
         self.assertContains(r, "Ouvrir le chatbot")
         self.assertNotContains(r, 'href="/inscription"')
         self.assertContains(self.client.get("/"), 'href="/accueil"')
