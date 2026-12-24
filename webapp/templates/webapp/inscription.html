@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#002237">
     <title>Créer un compte — {{ plateforme_nom }}</title>
     <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
-    <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
-    <script src="{% static 'webapp/public.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'webapp/public.css' %}?v={{ version_statique }}">
+    <script src="{% static 'webapp/public.js' %}?v={{ version_statique }}" defer></script>
 </head>
 <body class="public">
 <div class="auth-shell">

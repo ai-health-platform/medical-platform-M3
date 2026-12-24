@@ -8,8 +8,8 @@
     <meta name="description" content="{{ plateforme_nom }} : prendre un rendez-vous, poser une question de santé et être orienté selon ses symptômes, en quelques mots.">
     <title>{{ plateforme_nom }} — votre assistant de santé</title>
     <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
-    <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
-    <script src="{% static 'webapp/public.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'webapp/public.css' %}?v={{ version_statique }}">
+    <script src="{% static 'webapp/public.js' %}?v={{ version_statique }}" defer></script>
 </head>
 <body class="public page-accueil">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
