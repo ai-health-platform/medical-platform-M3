@@ -11,36 +11,13 @@
     <script src="{% static 'webapp/public.js' %}" defer></script>
 </head>
 <body class="public">
-<div class="auth-shell">
+<div class="auth-shell is-simple">
 
-    <aside class="auth-aside">
-        {% include "webapp/_marque.html" with clair=True %}
-        <div class="auth-aside-body">
-            <span class="eyebrow rise rise-1">Espace personnel</span>
-            <h2 data-split>Content de vous <em>revoir</em>.</h2>
-            <ul class="benefits rise rise-1">
-                <li>Reprenez vos conversations là où vous les avez laissées</li>
-                <li>Posez une nouvelle question à tout moment</li>
-            </ul>
-            <div class="ui-card rise rise-2" aria-hidden="true">
-                <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
-                <div class="ui-body">
-                    <div class="ui-question">Quels sont les symptômes de la grippe&nbsp;?</div>
-                </div>
-            </div>
-            <div class="ui-card ui-list rise rise-3" aria-hidden="true">
-                <div class="ui-row">
-                    <span class="ui-icon">?</span>
-                    <span><span class="ui-title">Réponse disponible</span><span class="ui-sub">Fièvre, courbatures et fatigue sont fréquentes…</span></span>
-                    <span class="ui-go">›</span>
-                </div>
-            </div>
+    <main class="auth-main">
+        <div class="auth-bar">
+            {% include "webapp/_marque.html" with vers_accueil=True %}
+            <div class="auth-top">Pas encore de compte ?<a href="{% url 'inscription' %}">Créer un compte</a></div>
         </div>
-        <p class="auth-aside-foot">Exemple illustratif, données fictives.</p>
-    </aside>
-
-    <main class="auth-main grid-diag">
-        <div class="auth-top">Pas encore de compte ?<a href="{% url 'inscription' %}">Créer un compte</a></div>
         <div class="auth-panel rise rise-1">
             <h1>Connexion</h1>
             <p class="auth-intro">Connectez-vous pour accéder à votre assistant de santé.</p>
