@@ -109,7 +109,7 @@ class Inscription(TestCase):
         self.client.force_login(get_user_model().objects.create_user("visite.fictive"))
         r = self.client.get("/accueil")
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "data-curtain")
+        self.assertContains(r, "Ce que vous pouvez faire")
         self.assertContains(r, "Ouvrir le chatbot")
         self.assertNotContains(r, 'href="/inscription"')
         self.assertContains(self.client.get("/"), 'href="/accueil"')
@@ -187,3 +187,22 @@ class CompteDemo(TestCase):
         user = get_user_model().objects.get(username="demo")
         self.assertTrue(user.check_password(PASSWORD + "2"))
         self.assertEqual(get_user_model().objects.count(), 1)
+
+
+class NomAffiche(TestCase):
+    def test_salutation_avec_la_partie_avant_l_arobase(self):
+        self.client.force_login(get_user_model().objects.create_user("sara.test@example.invalid"))
+        r = self.client.get("/")
+        self.assertContains(r, "Bonjour sara.test<")
+        self.assertNotContains(r, "Bonjour sara.test@")
+
+    def test_identifiant_simple_inchange(self):
+        self.client.force_login(get_user_model().objects.create_user("demo.prof"))
+        self.assertContains(self.client.get("/"), "Bonjour demo.prof<")
+
+
+class VersionStatique(TestCase):
+    def test_liens_css_et_js_versionnes(self):
+        r = self.client.get("/inscription")
+        self.assertRegex(r.content.decode(), r'public\.css\?v=[0-9a-f]{10}"')
+        self.assertRegex(r.content.decode(), r'public\.js\?v=[0-9a-f]{10}"')

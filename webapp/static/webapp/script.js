@@ -127,18 +127,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const answerLabel = value => answerLabels[value] ||
         (String(value).charAt(0).toUpperCase() + String(value).slice(1)).replace(/_/g, " ");
 
-    // Rappel médical : une seule fois par conversation, en note discrète
-    // (il reste affiché en permanence sous la zone de saisie).
-    let disclaimerShown = false;
-    function medicalNote() {
-        if (disclaimerShown) return;
-        disclaimerShown = true;
-        const note = document.createElement("p");
-        note.className = "medical-note";
-        note.textContent = "Ces informations ne remplacent pas un avis médical.";
-        chat.append(note);
-    }
-
     // Un seul brouillon en mémoire, jamais envoyé sans relecture.
     let pending = null;
     function clearDraft() {
@@ -393,7 +381,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 (d.hypotheses.length ? "Hypothèses indicatives : " + d.hypotheses.map(h => h.disease).join(", ") : "Consultez un professionnel de santé.");
             richText(bubble(""), text);
         }
-        if (result.disclaimer_required) medicalNote();
     }
 
     function expired(response) {

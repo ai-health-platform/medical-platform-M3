@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#002237">
     <title>Connexion — {{ plateforme_nom }}</title>
     <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
-    <link rel="stylesheet" href="{% static 'webapp/public.css' %}">
-    <script src="{% static 'webapp/public.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'webapp/public.css' %}?v={{ version_statique }}">
+    <script src="{% static 'webapp/public.js' %}?v={{ version_statique }}" defer></script>
 </head>
 <body class="public">
 <div class="auth-shell">
@@ -19,8 +19,7 @@
             <span class="eyebrow rise rise-1">Espace personnel</span>
             <h2 data-split>Content de vous <em>revoir</em>.</h2>
             <ul class="benefits rise rise-1">
-                <li>Reprenez vos conversations là où vous les avez laissées</li>
-                <li>Posez une nouvelle question à tout moment</li>
+                <li>Retrouvez vos conversations</li>
             </ul>
             <div class="ui-card rise rise-2" aria-hidden="true">
                 <div class="ui-head"><span class="ui-dot"></span>{{ plateforme_nom }}</div>
@@ -39,11 +38,11 @@
         <p class="auth-aside-foot">Exemple illustratif, données fictives.</p>
     </aside>
 
-    <main class="auth-main grid-diag">
+    <main class="auth-main">
         <div class="auth-top">Pas encore de compte ?<a href="{% url 'inscription' %}">Créer un compte</a></div>
         <div class="auth-panel rise rise-1">
             <h1>Connexion</h1>
-            <p class="auth-intro">Connectez-vous pour accéder à votre assistant de santé.</p>
+            <p class="auth-intro">Accédez à votre assistant de santé.</p>
 
             {% if form.errors %}
             <div class="auth-error" role="alert">
@@ -72,7 +71,7 @@
                 <button type="submit" class="btn btn-navy btn-block">Se connecter</button>
             </form>
 
-            <p class="auth-legal">Plateforme de démonstration : utilisez uniquement des données fictives.</p>
+            <p class="auth-legal">Démonstration : données fictives uniquement.</p>
         </div>
     </main>
 

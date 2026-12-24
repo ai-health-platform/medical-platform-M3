@@ -1,8 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Orya">
-  <!-- Logo Orya : une bulle de conversation et l'aiguille d'une boussole (orienter). -->
-  <rect width="64" height="64" rx="16" fill="#002237"/>
-  <circle cx="32" cy="31" r="17" fill="none" stroke="#b8d4ff" stroke-width="4"/>
-  <path d="M19 42 L15 51 L25 47" fill="none" stroke="#b8d4ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 16 L37 31 L27 31 Z" fill="#ffb39d"/>
-  <path d="M27 31 L37 31 L32 46 Z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Orya">
+  <!-- Logo Orya : une croix médicale bleue en relief, comme l'animation de la page d'accueil. -->
+  <defs>
+    <path id="croix" d="M23 5 H37 Q39 5 39 7 V21 H53 Q55 21 55 23 V37 Q55 39 53 39 H39 V53 Q39 55 37 55 H23 Q21 55 21 53 V39 H7 Q5 39 5 37 V23 Q5 21 7 21 H21 V7 Q21 5 23 5 Z"/>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f7ff"/>
+      <stop offset="0.55" stop-color="#cfe0fd"/>
+      <stop offset="1" stop-color="#a9c6f7"/>
+    </linearGradient>
+    <linearGradient id="cote" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fb2ef"/>
+      <stop offset="1" stop-color="#5f86d6"/>
+    </linearGradient>
+  </defs>
+  <!-- Épaisseur : copies décalées de la croix, plus sombres. -->
+  <g fill="url(#cote)">
+    <use xlink:href="#croix" href="#croix" x="5" y="4"/>
+    <use xlink:href="#croix" href="#croix" x="4" y="3.2"/>
+    <use xlink:href="#croix" href="#croix" x="3" y="2.4"/>
+    <use xlink:href="#croix" href="#croix" x="2" y="1.6"/>
+    <use xlink:href="#croix" href="#croix" x="1" y="0.8"/>
+  </g>
+  <use xlink:href="#croix" href="#croix" fill="url(#face)"/>
+  <!-- Reflet sur le bord haut gauche. -->
+  <path d="M23 6.5 H36 M6.5 23 V36" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
 </svg>
