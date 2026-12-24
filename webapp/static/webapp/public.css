@@ -2082,3 +2082,39 @@ body.public {
     .o3-cross { transform: rotateY(-28deg); }
     .o3-sat { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))) rotateX(14deg); }
 }
+
+/* Bandeau d'accueil en deux colonnes : texte à gauche, animation 3D à droite */
+
+.simple-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 48px;
+    max-width: 1180px;
+    text-align: left;
+}
+
+.simple-hero-grid .simple-lead { margin: 20px 0 0 !important; }
+
+.simple-hero-grid .simple-actions { justify-content: flex-start; }
+
+.simple-hero-grid .o3 {
+    --L: 168px;
+    --T: 54px;
+    --D: 54px;
+    --r: 165px;
+    width: 400px;
+    height: 360px;
+    margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+    .simple-hero-grid { grid-template-columns: 1fr; gap: 8px; text-align: center; }
+    .simple-hero-grid .simple-lead { margin: 20px auto 0 !important; }
+    .simple-hero-grid .simple-actions { justify-content: center; }
+    .simple-hero-grid .o3 { order: -1; --L: 120px; --T: 38px; --D: 38px; --r: 118px; width: 290px; height: 250px; }
+}
+
+@media (max-width: 600px) {
+    .simple-hero-grid .o3 { --L: 100px; --T: 32px; --D: 32px; --r: 98px; width: 240px; height: 210px; }
+}
