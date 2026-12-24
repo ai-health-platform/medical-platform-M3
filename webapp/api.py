@@ -2,6 +2,7 @@ import json
 import logging
 import re
 import secrets
+import unicodedata
 from datetime import date, time
 
 from django.conf import settings
@@ -24,6 +25,24 @@ def not_found(rid):
     # Construit ici : le code NOT_FOUND ne concerne que l'historique de M3, pas le transport vers M4.
     return {"status": "error", "request_id": rid, "error": {
         "code": "NOT_FOUND", "message": "Conversation introuvable.", "retryable": False, "details": {}}}
+SERVICES = ("- **Prendre un rendez-vous** : « Je voudrais un rendez-vous en cardiologie »\n"
+            "- **Décrire des symptômes** : « J'ai de la fièvre depuis 2 jours »\n"
+            "- **Poser une question de santé** : « Comment prévenir la grippe ? »")
+# Réponse à une salutation seule : se présenter poliment et proposer les services.
+GREETING = re.compile(r"(?:(?:bonjour|bonsoir|salut|slt|bjr|hello|hi|hey|coucou|salam|"
+                      r"madame|monsieur|orya|ca va|comment (?:ca va|allez[- ]vous)|"
+                      r"tout le monde|a vous|toi|vous|et)\W*)+")
+WELCOME = ("Bonjour et bienvenue ! Je suis votre assistant de santé. Je peux vous aider à :\n"
+           + SERVICES + "\n\nQue puis-je faire pour vous ?")
+CLARIFY = ("Je suis votre assistant de santé et je n'ai pas bien compris votre demande. "
+           "Je peux vous aider à :\n" + SERVICES + "\n\nPouvez-vous préciser ce que vous souhaitez ?")
+
+
+def plain(text):
+    return " ".join("".join(c for c in unicodedata.normalize("NFD", text.casefold())
+                            if not unicodedata.combining(c)).split())
+
+
 PARAMS = {"contact":254, "patient_name":150, "doctor":150, "specialty":150,
           "preferred_date":10, "preferred_time":5, "preferred_period":10, "reason":500}
 
@@ -66,7 +85,7 @@ def prepare(body, rid):
     result = intent_classifier.classify_intent(msg)
     if (result["intent"] not in ("appointment","symptom_question","general_question")
             or result.get("is_ambiguous") or result["confidence"] < settings.INTENT_CONFIDENCE_THRESHOLD):
-        clarification = "Pouvez-vous préciser votre demande ?"
+        clarification = WELCOME if GREETING.fullmatch(plain(msg)) else CLARIFY
         if result.get("clarification_question") == intent_classifier.NO_CHANGE:
             clarification = intent_classifier.NO_CHANGE
         return dict(intent="unknown", clarification=clarification)
