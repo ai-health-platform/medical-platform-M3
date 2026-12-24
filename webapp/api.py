@@ -25,16 +25,16 @@ def not_found(rid):
     # Construit ici : le code NOT_FOUND ne concerne que l'historique de M3, pas le transport vers M4.
     return {"status": "error", "request_id": rid, "error": {
         "code": "NOT_FOUND", "message": "Conversation introuvable.", "retryable": False, "details": {}}}
-SERVICES = ("- **Prendre un rendez-vous** : « Je voudrais un rendez-vous en cardiologie »\n"
-            "- **Décrire des symptômes** : « J'ai de la fièvre depuis 2 jours »\n"
-            "- **Poser une question de santé** : « Comment prévenir la grippe ? »")
+SERVICES = ("- 📅 **Prendre un rendez-vous** : « Je voudrais un rendez-vous en cardiologie »\n"
+            "- 🩺 **Décrire des symptômes** : « J'ai de la fièvre depuis 2 jours »\n"
+            "- 💬 **Poser une question de santé** : « Comment prévenir la grippe ? »")
 # Réponse à une salutation seule : se présenter poliment et proposer les services.
 GREETING = re.compile(r"(?:(?:bonjour|bonsoir|salut|slt|bjr|hello|hi|hey|coucou|salam|"
                       r"madame|monsieur|orya|ca va|comment (?:ca va|allez[- ]vous)|"
                       r"tout le monde|a vous|toi|vous|et)\W*)+")
-WELCOME = ("Bonjour et bienvenue ! Je suis votre assistant de santé. Je peux vous aider à :\n"
-           + SERVICES + "\n\nQue puis-je faire pour vous ?")
-CLARIFY = ("Je suis votre assistant de santé et je n'ai pas bien compris votre demande. "
+WELCOME = ("Bonjour et bienvenue ! 👋 Je suis votre assistant de santé. Je peux vous aider à :\n"
+           + SERVICES + "\n\nQue puis-je faire pour vous ? 😊")
+CLARIFY = ("🤔 Je suis votre assistant de santé et je n'ai pas bien compris votre demande. "
            "Je peux vous aider à :\n" + SERVICES + "\n\nPouvez-vous préciser ce que vous souhaitez ?")
 
 
