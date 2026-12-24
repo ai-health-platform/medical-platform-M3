@@ -187,3 +187,15 @@ class CompteDemo(TestCase):
         user = get_user_model().objects.get(username="demo")
         self.assertTrue(user.check_password(PASSWORD + "2"))
         self.assertEqual(get_user_model().objects.count(), 1)
+
+
+class NomAffiche(TestCase):
+    def test_salutation_avec_la_partie_avant_l_arobase(self):
+        self.client.force_login(get_user_model().objects.create_user("sara.test@example.invalid"))
+        r = self.client.get("/")
+        self.assertContains(r, "Bonjour sara.test<")
+        self.assertNotContains(r, "Bonjour sara.test@")
+
+    def test_identifiant_simple_inchange(self):
+        self.client.force_login(get_user_model().objects.create_user("demo.prof"))
+        self.assertContains(self.client.get("/"), "Bonjour demo.prof<")
