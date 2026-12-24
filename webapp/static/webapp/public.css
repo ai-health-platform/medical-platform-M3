@@ -1933,3 +1933,152 @@ body.public {
     .simple-hero h1 { font-size: 34px; }
     .simple-lead { font-size: 17px; }
 }
+
+/* Animation 3D de l'accueil (CSS seul) : croix médicale en volume et symboles en orbite */
+
+.o3 {
+    --L: 132px;   /* longueur d'une branche */
+    --T: 42px;    /* épaisseur */
+    --D: 42px;    /* profondeur */
+    --r: 128px;   /* rayon de l'orbite */
+    position: relative;
+    width: 300px;
+    height: 250px;
+    margin: -24px auto 18px;
+    perspective: 900px;
+}
+
+.o3-glow {
+    position: absolute;
+    inset: 10% 14%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(184, 212, 255, 0.75), rgba(255, 201, 120, 0.25) 55%, transparent 72%);
+    filter: blur(18px);
+    animation: o3-respire 4s ease-in-out infinite;
+}
+
+.o3-scene {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(-14deg);
+    animation: o3-flotte 6s ease-in-out infinite;
+}
+
+.o3-cross {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: o3-tourne 14s linear infinite;
+}
+
+.o3-bar {
+    --w: var(--T);
+    --h: var(--L);
+    --d: var(--D);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--w);
+    height: var(--h);
+    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    transform-style: preserve-3d;
+}
+
+/* La branche horizontale est un peu moins profonde : pas de faces confondues au centre. */
+.o3-bar.is-h { --w: var(--L); --h: var(--T); --d: calc(var(--D) - 4px); }
+
+.o3-bar i {
+    position: absolute;
+    display: block;
+    border-radius: 6px;
+    backface-visibility: hidden;
+}
+
+.o3-bar .f-front,
+.o3-bar .f-back { width: var(--w); height: var(--h); }
+
+.o3-bar .f-front { transform: translateZ(calc(var(--d) / 2)); background: linear-gradient(145deg, #ffffff, #dfe8f7 60%, #b8d4ff); }
+.o3-bar .f-back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: linear-gradient(145deg, #e9f0fb, #b8d4ff); }
+
+.o3-bar .f-right,
+.o3-bar .f-left { width: var(--d); height: var(--h); left: calc((var(--w) - var(--d)) / 2); }
+
+.o3-bar .f-right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(#7fa6e0, #4f7fc4); }
+.o3-bar .f-left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(#9dbcec, #6a94d4); }
+
+.o3-bar .f-top,
+.o3-bar .f-bottom { width: var(--w); height: var(--d); top: calc((var(--h) - var(--d)) / 2); }
+
+.o3-bar .f-top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); background: #cfe0fa; }
+.o3-bar .f-bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #3d6aab; }
+
+.o3-orbit {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: o3-tourne 10s linear infinite reverse;
+}
+
+.o3-sat {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border: 1px solid var(--hairline);
+    border-radius: 50%;
+    color: var(--alert);
+    background: var(--white);
+    box-shadow: 0 10px 24px -14px rgba(0, 34, 55, 0.45);
+    font-size: 18px;
+    /* Placé sur l'orbite, puis tourné en sens inverse pour rester face à l'écran. */
+    animation: o3-face 10s linear infinite;
+}
+
+.o3-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 150px;
+    height: 18px;
+    margin-left: -75px;
+    border-radius: 50%;
+    background: radial-gradient(rgba(0, 34, 55, 0.22), transparent 70%);
+    animation: o3-ombre 6s ease-in-out infinite;
+}
+
+@keyframes o3-tourne { to { transform: rotateY(360deg); } }
+
+@keyframes o3-face {
+    from { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))) rotateY(0deg) rotateX(14deg); }
+    to { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))) rotateY(360deg) rotateX(14deg); }
+}
+
+@keyframes o3-flotte {
+    0%, 100% { transform: rotateX(-14deg) translateY(0); }
+    50% { transform: rotateX(-14deg) translateY(-10px); }
+}
+
+@keyframes o3-ombre {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.86); opacity: 0.7; }
+}
+
+@keyframes o3-respire {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+
+@media (max-width: 600px) {
+    .o3 { --L: 104px; --T: 34px; --D: 34px; --r: 100px; width: 240px; height: 200px; margin-top: -32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o3-glow, .o3-scene, .o3-cross, .o3-orbit, .o3-sat, .o3-shadow { animation: none; }
+    .o3-cross { transform: rotateY(-28deg); }
+    .o3-sat { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))) rotateX(14deg); }
+}
