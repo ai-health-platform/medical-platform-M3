@@ -28,7 +28,7 @@ class Gateway(TestCase):
         classify.return_value = dict(intent="unknown", confidence=1)
         for message in ["bonjour", "Bonsoir Orya !", "salut, ça va ?"]:
             text = self.send(message=message).json()["data"]["message"]
-            self.assertTrue(text.startswith("Bonjour et bienvenue ! Je suis votre assistant de santé."))
+            self.assertTrue(text.startswith("Bonjour et bienvenue ! 👋 Je suis votre assistant de santé."))
             for service in ["Prendre un rendez-vous", "Décrire des symptômes", "Poser une question de santé"]:
                 self.assertIn(service, text)
         text = self.send(message="azerty").json()["data"]["message"]
