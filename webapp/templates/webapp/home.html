@@ -9,8 +9,8 @@
     <title>{{ plateforme_nom }}</title>
 
     <link rel="icon" href="{% static 'webapp/marque/logo.svg' %}" type="image/svg+xml">
-    <link rel="stylesheet" href="{% static 'webapp/style.css' %}">
-    <script src="{% static 'webapp/public.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'webapp/style.css' %}?v={{ version_statique }}">
+    <script src="{% static 'webapp/public.js' %}?v={{ version_statique }}" defer></script>
 </head>
 
 <body class="chat-page">
@@ -330,7 +330,7 @@
 </div>
 
 <!-- Fichier JavaScript externe -->
-<script src="{% static 'webapp/script.js' %}"></script>
+<script src="{% static 'webapp/script.js' %}?v={{ version_statique }}"></script>
 
 </body>
 </html>

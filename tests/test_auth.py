@@ -199,3 +199,10 @@ class NomAffiche(TestCase):
     def test_identifiant_simple_inchange(self):
         self.client.force_login(get_user_model().objects.create_user("demo.prof"))
         self.assertContains(self.client.get("/"), "Bonjour demo.prof<")
+
+
+class VersionStatique(TestCase):
+    def test_liens_css_et_js_versionnes(self):
+        r = self.client.get("/inscription")
+        self.assertRegex(r.content.decode(), r'public\.css\?v=[0-9a-f]{10}"')
+        self.assertRegex(r.content.decode(), r'public\.js\?v=[0-9a-f]{10}"')
