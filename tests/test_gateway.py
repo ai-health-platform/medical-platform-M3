@@ -26,11 +26,12 @@ class Gateway(TestCase):
     @patch("webapp.services.intent_classifier.classify_intent")
     def test_salutation_presente_les_services(self, classify, post):
         classify.return_value = dict(intent="unknown", confidence=1)
-        for message in ["bonjour", "Bonsoir Orya !", "salut, ça va ?"]:
+        for message in ["bonjour", "Bonsoir Orya !", "Salut à tous"]:
             text = self.send(message=message).json()["data"]["message"]
             self.assertTrue(text.startswith("Bonjour et bienvenue ! 👋 Je suis votre assistant de santé."))
             for service in ["Prendre un rendez-vous", "Décrire des symptômes", "Poser une question de santé"]:
                 self.assertIn(service, text)
+        classify.assert_not_called()  # salutation seule : aucun appel au modèle
         text = self.send(message="azerty").json()["data"]["message"]
         self.assertIn("je n'ai pas bien compris", text)
         self.assertIn("Prendre un rendez-vous", text)
@@ -38,10 +39,24 @@ class Gateway(TestCase):
 
     @patch("requests.post")
     @patch("webapp.services.intent_classifier.classify_intent")
+    def test_discussion_avec_historique(self, classify, post):
+        reply = "Je suis désolé que vous ne vous sentiez pas bien. 😔 Quels symptômes ressentez-vous ?"
+        classify.return_value = dict(intent="unknown", confidence=0.9, is_ambiguous=True,
+                                     clarification_question=reply, reply=reply)
+        first = self.send(message="Je suis malade").json()
+        self.assertEqual(first["data"]["message"], reply)
+        self.assertEqual(classify.call_args.kwargs["context"], [])
+        self.send(message="je ne sais pas trop", conversation_id=first["conversation_id"])
+        self.assertEqual(classify.call_args.kwargs["context"],
+                         [("user", "Je suis malade"), ("assistant", reply)])
+        post.assert_not_called()
+
+    @patch("requests.post")
+    @patch("webapp.services.intent_classifier.classify_intent")
     def test_classification(self, classify, post):
         for intent, confidence in [("unknown",1), ("appointment",0.01)]:
             classify.return_value = dict(intent=intent, confidence=confidence)
-            self.assertEqual(self.send(message="bonjour").json()["type"], "clarification")
+            self.assertEqual(self.send(message="xyz").json()["type"], "clarification")
         self.assertEqual(classify.call_count, 2)
         post.assert_not_called()
         classify.reset_mock()
