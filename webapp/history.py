@@ -61,6 +61,25 @@ def record(user, conversation, user_text, obj):
     return conversation
 
 
+def shown_text(message):
+    """Texte lisible d'un message enregistré (sans formulaire ni jeton)."""
+    content = message.content or {}
+    if message.role == "user":
+        return content.get("text", "")
+    data = content.get("data") or {}
+    question = data.get("next_question") or {}
+    return (data.get("message") or data.get("answer") or data.get("emergency_message")
+            or (question.get("text") if isinstance(question, dict) else "") or "")
+
+
+def context(conversation, turns=4):
+    """Derniers échanges [(role, texte)], du plus ancien au plus récent, pour le classifieur."""
+    if conversation is None:
+        return []
+    last = list(conversation.messages.order_by("-created_at", "-id")[:turns])
+    return [(m.role, shown_text(m)) for m in reversed(last) if shown_text(m)]
+
+
 def summary(conversation):
     return {"id": str(conversation.id), "title": conversation.title,
             "updated_at": conversation.updated_at.isoformat()}
