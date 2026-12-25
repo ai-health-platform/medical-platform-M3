@@ -28,10 +28,10 @@ def not_found(rid):
 SERVICES = ("- 📅 **Prendre un rendez-vous** : « Je voudrais un rendez-vous en cardiologie »\n"
             "- 🩺 **Décrire des symptômes** : « J'ai de la fièvre depuis 2 jours »\n"
             "- 💬 **Poser une question de santé** : « Comment prévenir la grippe ? »")
-# Réponse à une salutation seule : se présenter poliment et proposer les services.
+# Salutation seule : présentation fixe, sans appel au modèle. « Comment allez-vous ? »,
+# « je suis malade »… sont confiés au modèle, qui répond comme dans une discussion.
 GREETING = re.compile(r"(?:(?:bonjour|bonsoir|salut|slt|bjr|hello|hi|hey|coucou|salam|"
-                      r"madame|monsieur|orya|ca va|comment (?:ca va|allez[- ]vous)|"
-                      r"tout le monde|a vous|toi|vous|et)\W*)+")
+                      r"madame|monsieur|orya|tout le monde|a vous|a tous)\W*)+")
 WELCOME = ("Bonjour et bienvenue ! 👋 Je suis votre assistant de santé. Je peux vous aider à :\n"
            + SERVICES + "\n\nQue puis-je faire pour vous ? 😊")
 CLARIFY = ("🤔 Je suis votre assistant de santé et je n'ai pas bien compris votre demande. "
@@ -51,7 +51,7 @@ def health(request):
     return JsonResponse({"status":"ok"})
 
 
-def prepare(body, rid):
+def prepare(body, rid, context=None):
     if set(body) - {"message", "request_id", "parameters", "answer", "diagnosis_state"}:
         raise ValueError
     if "message" in body and (not isinstance(body["message"], str) or not 0 < len(body["message"].strip()) <= 2000):
@@ -82,10 +82,12 @@ def prepare(body, rid):
                 raise ValueError
         if key == "preferred_period" and value not in ("morning","afternoon","evening"):
             raise ValueError
-    result = intent_classifier.classify_intent(msg)
+    if GREETING.fullmatch(plain(msg)):
+        return dict(intent="unknown", clarification=WELCOME)
+    result = intent_classifier.classify_intent(msg, context=context)
     if (result["intent"] not in ("appointment","symptom_question","general_question")
             or result.get("is_ambiguous") or result["confidence"] < settings.INTENT_CONFIDENCE_THRESHOLD):
-        clarification = WELCOME if GREETING.fullmatch(plain(msg)) else CLARIFY
+        clarification = result.get("reply") or CLARIFY
         if result.get("clarification_question") == intent_classifier.NO_CHANGE:
             clarification = intent_classifier.NO_CHANGE
         return dict(intent="unknown", clarification=clarification)
@@ -130,7 +132,7 @@ def messages(request):
             conversation = history.owned(request.user, body.pop("conversation_id"))
             if conversation is None:
                 raise NotFound
-        payload = prepare(body, rid)
+        payload = prepare(body, rid, history.context(conversation))
         if payload["intent"] == "unknown":
             status, obj = 200, dict(status="success", type="clarification", request_id=rid,
                 disclaimer_required=False, data={"message":payload["clarification"]})
